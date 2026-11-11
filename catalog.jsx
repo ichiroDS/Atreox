@@ -90,14 +90,14 @@ const MODULES = [
     price: 30,
     icon: Zap,
     guide: 'active-warmup',
-    desc: 'Runs scheduled activity on your accounts so a new one behaves like a used one.',
-    tagline: 'History, before you need it',
-    summary: 'Gives accounts a normal-looking history before they start working: reading channels, reacting, viewing stories and joining groups, on a schedule you set.',
+    desc: 'Runs configured Telegram activity on a per-account schedule with explicit caps.',
+    tagline: 'Configured activity and limits',
+    summary: 'Runs the actions you choose — reading channels, reacting, viewing stories and joining groups — with per-account schedules, eligibility rules and saved settings.',
     can: [
       'Intensity presets: Careful, Normal or Aggressive',
       'Work windows in your timezone, with random breaks',
       'Pick which actions run: reading, reactions, story views, joining groups and more',
-      'Hourly and daily caps, with a gradual ramp-up for newly added accounts',
+      'Hourly and daily caps, with optional progressive increase from enablement',
       'Economy mode skips traffic-heavy actions (on by default)',
       'Choose the target channels and save your setup as a preset',
     ],
@@ -252,16 +252,17 @@ const MODULES = [
     separate: true,
     icon: UserPlus,
     guide: 'autoreger',
-    desc: 'Registers new Telegram accounts from your own keys and proxies — SMS, captcha and email handled automatically.',
+    desc: 'Register Telegram accounts with your provider keys, device profiles and shared proxy inventory.',
     tagline: 'Accounts, made not bought',
-    summary: 'Registers new Telegram accounts on your keys: SMS verification (HeroSMS), captcha solving (CapSolver, 2Captcha, Anti-Captcha), email confirmation — through your own socks5 proxies, one account per proxy. Registered accounts land straight in Account Manager.',
+    summary: 'Registers new Telegram accounts with your SMS and captcha keys, AntiSafety temporary mail and push-device support, and country-matched proxies. Finished registrations stay in Autoreger Manager until you explicitly add them to Account Manager.',
     can: [
-      'Bring your own keys: SMS (HeroSMS), captcha and email verification',
-      'Your own socks5 proxies — one account per proxy, never the server IP',
-      'Survival-first pacing: geo-coherent proxies, honest device fingerprints, human timing',
-      'Silence after registration: no warmup, username or avatar until the account settles',
-      'Daily and global caps keep the pace gentle',
-      'Every registered account lands in Account Manager with its creation date and proxy',
+      'Provider, Parameters and Manager tabs for setup, device profiles and finished registrations',
+      'Your SMS provider and captcha keys, with CapSolver, 2Captcha or Anti-Captcha',
+      'AntiSafety key and AID: High score reCAPTCHA, Number Intel and push-token reserve',
+      'Optional separate mail-provider key when you do not use AntiSafety temporary mail',
+      'Beginner TE presets or Professional Base.db profiles with your own API pairs',
+      'Country-matched SOCKS5 proxies from the shared Account Manager inventory',
+      'Staged credentials and exports; explicit Add to Account Manager when you are ready',
     ],
   },
 ];
@@ -348,6 +349,7 @@ const PIPELINE = [
    one line and not a search through the prose.
 ─────────────────────────────────────────────────────────────────── */
 const CHECK_BLIND_LABEL = 'can post?';
+const GUIDANCE_LIMIT = 'Recommendations in this guide are not Telegram rules, and no outcome is guaranteed.';
 
 /* ── Guides ───────────────────────────────────────────────────────
    Each guide is a page of its own on the Guides reader: the index
@@ -473,10 +475,10 @@ const GUIDES = [
           ['p', "Start every new seller with a test batch of 30 accounts and give it two weeks before you buy more."],
           ['steps', [
             "Import the batch with one proxy per account. Under About this purchase, fill in Seller and Layover (the aging the seller claimed). They can only be recorded at import, and they are how you compare sellers later.",
-            "Select the new accounts and run Checks → Check health and Check capability.",
-            "Week 1: put the accounts in Active Warmup and run the protection steps from the Account Protection guide.",
-            "Week 2: add them to Neurocommenting with a limit of 3 comments per account per day. Raise the limit by 1 every day.",
-            "Compare batches in Account Manager → History: how many are still alive, frozen or unable to post, per seller.",
+            "Select the new accounts and run Checks → Check health, then wait for both the health and capability verdicts. Optionally run Checks → Check for spamblock to record the starting state.",
+            "If you use Account Protection or Active Warmup, configure those actions explicitly and record the settings you actually used. Importing a batch does not start either one.",
+            "Before any commenting, review the current capability verdicts and choose limits that fit your own policies. No fixed day-by-day limit schedule is a Telegram rule or a promise of account survival.",
+            "Compare batches in Account Manager → History: how many are still alive, frozen or unable to post, per seller. Keep those states distinct rather than treating every failure as a ban.",
           ]],
           ['figure', {
             src: '/public/screenshots/buying-telegram-accounts/import-history.png',
@@ -485,6 +487,7 @@ const GUIDES = [
             caption: 'History → Batches: how each batch is doing, per seller.',
           }],
           ['note', "The comment limit is a daily limit. It resets at 00:00 UTC, and accounts that reach it resume on their own after that."],
+          ['note', GUIDANCE_LIMIT],
           ['linkout', { href: '/guides/active-warmup', label: 'Active Warmup' }],
           ['linkout', { href: '/guides/account-protection', label: 'Account Protection' }],
         ],
@@ -496,7 +499,7 @@ const GUIDES = [
           ['p', "We bought two batches on the same day, from two sellers, and ran them with the same proxy setup and the same warmup. One seller advertised a long aging period; the other claimed none. Within a week most of the long-aging batch was frozen, without having posted a single comment. The other batch held up."],
           ['bullets', [
             "A seller's aging claim on its own does not tell you whether the accounts will last.",
-            "Accounts that freeze while doing nothing arrived that way. That is the seller, not your setup.",
+            "Freezing without commenting is an observed outcome, not proof of when or why the restriction arose. Review explicit Telegram verdicts before assigning a cause.",
             "Accounts that look fine while resting are not proven good yet. Problems often show up once they start working.",
             "One bad batch from a usually decent seller looks exactly like a bad seller. Test every batch, not just every new seller.",
           ]],
@@ -512,10 +515,10 @@ const GUIDES = [
     title: 'Proxies',
     short: 'One per account, sticky, same country',
     summary:
-      'Which proxies to buy for your accounts, and how to add and check them in ATREOX.',
+      'Which proxies to buy, and how to manage the shared inventory used by Account Manager and Autoreger.',
     seoTitle: 'Proxies for Telegram accounts: which type to buy',
     seoDescription:
-      'One SOCKS5 proxy per account, sticky with a hold time, in the same country as the phone number; server proxies preferred for a stable connection. How to add, reassign and check proxies.',
+      'One country-matched SOCKS5 proxy per account, static or sticky with a hold time. Manage the shared inventory, reassign accounts and run bounded parallel checks.',
     module: null,
     video: null,
     body: [
@@ -523,13 +526,13 @@ const GUIDES = [
         id: 'rules',
         title: 'The rules',
         blocks: [
-          ['p', "Every account connects to Telegram through its own proxy. Buy proxies that meet all of these:"],
+          ['p', "Give every account its own proxy and match it to the account's phone country. Look for these properties when you buy:"],
           ['kv', [
-            ['One per account', 'Never put two accounts behind one IP. Account Manager warns you when two active accounts share an exit IP.'],
-            ['Sticky, with a hold time', 'The IP must not change while the account is connected. Details below.'],
-            ['Same country', "The proxy must be in the same country as the account's phone number."],
-            ['Server proxies preferred', 'A stable connection matters more than the IP type. See below.'],
-            ['SOCKS5 only', 'Use SOCKS5, never HTTP. A proxy line without a type is read as SOCKS5.'],
+            ['One per account', 'Avoid putting two active accounts behind one exit IP. Account Manager warns you when this happens.'],
+            ['Static or sticky', 'A static proxy keeps its address; a sticky proxy needs a hold time so its address does not change during a session.'],
+            ['Same country', "The proxy's exit country should match the account's phone-number country."],
+            ['Stable connection', 'A stable line matters more than the label datacenter or mobile. See below.'],
+            ['SOCKS5', 'Use SOCKS5 for account connections. A proxy line without a type is read as SOCKS5.'],
           ]],
           ['figure', {
             src: '/public/screenshots/proxies-for-telegram-accounts/connection.png',
@@ -544,30 +547,36 @@ const GUIDES = [
         title: 'Which type',
         blocks: [
           ['options', [
-            { text: 'Server (datacenter): a fixed IP on a stable line. The connection does not drop or jump, which is what keeps sessions alive.', badge: 'Preferred' },
-            { text: 'Mobile: carrier IPs. They work, but the connection is less stable - drops and IP changes are what kill sessions.' },
+            { text: 'Server (datacenter): often a fixed IP on a stable line, which makes it a practical default when the provider is reliable.', badge: 'Preferred' },
+            { text: 'Mobile: carrier IPs can work too. Check the actual connection and session-hold behaviour rather than assuming mobile is better.' },
           ]],
-          ['p', "Telegram does not treat server IPs as suspicious: a large share of its users connect through VPNs, which are servers too. What it does react to is a login that keeps losing its connection or changing its address. So pick the proxy that holds the most stable connection."],
-          ['p', "Compare what a working account costs you, not what a proxy costs. A cheaper proxy that loses more accounts is not cheaper."],
+          ['p', "Judge the provider by measured stability: disconnects and changing exit addresses can break sessions. No proxy type or provider can guarantee that Telegram will accept or preserve an account."],
+          ['p', "Compare what a working account costs you, not only what a proxy costs. A cheaper proxy that loses more accounts is not cheaper."],
         ],
       },
       {
         id: 'sticky',
-        title: 'Sticky, not rotating',
+        title: 'Static or sticky, not timed rotation',
         blocks: [
-          ['p', "A rotating proxy changes its IP on a timer. If that happens while an account is connected, Telegram sees one login used from two addresses, treats it as stolen and ends it. Never use timed rotation."],
-          ['p', "Buy sticky proxies, and set the hold time: how long a sticky session keeps one IP. Providers call it session time, TTL or lifetime. Set the longest your provider allows. Without it the provider's default applies, and it can be short."],
-          ['p', "If a login was already killed this way, the error reads \"The authorization key was used under two different IP addresses simultaneously\". The account is not banned; its session is dead. Fix the proxy first, then log in again with Recover from tdata."],
+          ['p', "A rotating proxy can change its exit IP on a timer. If that happens while an account is connected, Telegram may reject the session. Use a static address or a sticky session instead."],
+          ['p', "For a sticky proxy, set the hold time: how long one sticky session keeps an IP. Providers call it session time, TTL or lifetime. Choose the longest suitable hold your provider offers; otherwise its default may be short."],
+          ['p', "If a session was ended after an address change, the error can read \"The authorization key was used under two different IP addresses simultaneously\". The account is not necessarily banned; its session may be dead. Fix the proxy first, then log in again with Recover from tdata."],
           ['linkout', { href: '/guides/account-protection', label: 'Account Protection' }],
         ],
       },
       {
         id: 'adding',
-        title: 'Adding proxies in ATREOX',
+        title: 'The shared proxy inventory',
         blocks: [
+          ['p', "Account Manager → Proxies is the canonical inventory. Proxies attached during import, added by hand, released from accounts and used by Autoreger all appear here. Free rows are available to Autoreger; adding a proxy to this tab does not attach it to an account."],
+          ['steps', [
+            'Open Account Manager → Proxies and press Add proxies.',
+            'Paste one proxy per line and optionally name the Provider.',
+            'Press Add. The rows join the shared pool without changing any account assignment.',
+          ]],
           ['cards', [
             {
-              kicker: 'When you import',
+              kicker: 'When you import accounts',
               blocks: [
                 ['steps', [
                   'Account Manager → Import accounts → Bulk import, and upload the zip.',
@@ -581,7 +590,7 @@ const GUIDES = [
               kicker: 'For accounts you already have',
               blocks: [
                 ['steps', [
-                  'Account Manager → Reassign proxies (top right).',
+                  'Account Manager → Manager → Reassign proxies (top right).',
                   'Choose Selected accounts or All active accounts. Narrow the list by country if you need to.',
                   'Paste exactly one line per account: line 1 goes to account 1 in the Pairing order list, line 2 to account 2, and so on.',
                   'Press Preview pairing, check each account\'s country and new proxy, then Apply.',
@@ -608,21 +617,28 @@ const GUIDES = [
       },
       {
         id: 'checking',
-        title: 'Checking a proxy',
+        title: 'Check the inventory',
         blocks: [
-          ['p', "Select accounts and run Checks → Check proxy, or open one account and press Check proxy under Actions. You get a verdict (Works with Telegram, Proxy works, Telegram refused, or No connection to the proxy), the country of the exit IP and the country Telegram sees."],
+          ['p', "In Account Manager → Proxies, click a status tile or search to narrow the list. The header checkbox selects all filtered rows, and actions apply only to selected rows still visible under that filter."],
+          ['steps', [
+            'Filter or search, then select rows with the checkboxes or Select all filtered proxies.',
+            'Press Check proxies. The engine runs the selection as a durable background job with bounded parallel checks, so it can continue across a service restart.',
+            'Follow the checked / total progress. Each row keeps its own last-check result, latency, measured exit IP and check time.',
+          ]],
+          ['p', "The status tiles distinguish In use, Busy, Cooldown, Waiting reauth, Dead accounts only and Free. Stop tracking only removes an eligible free row from the inventory; it does not cancel your provider contract or detach an account."],
+          ['p', "For an account-level verdict, select accounts in Manager and run Checks → Check proxy, or open one account and press Check proxy under Actions. You get a verdict (Works with Telegram, Proxy works, Telegram refused, or No connection to the proxy), the country of the exit IP and the country Telegram sees."],
           ['figure', {
             src: '/public/screenshots/proxies-for-telegram-accounts/check-proxy-result.png',
             w: 1244, h: 428,
             alt: 'Check proxy result in the account detail: works with Telegram, exit IP country and the country Telegram sees',
             caption: 'Check proxy: the country of the exit IP should match what Telegram sees.',
           }],
-          ['p', "If the two countries differ, Telegram goes by the one it sees. Fix the proxy before the account does any work."],
-          ['p', "Account Manager also shows a warning when accounts sit on a proxy that does not hold its IP, and offers to move them to new proxies."],
+          ['p', "If the two countries differ, Telegram goes by the one it sees. Fix the proxy before the account does any work. Manager also warns when accounts sit on a proxy that does not hold its IP."],
           ['toolcta', {
             tool: 'proxy-checker',
             angle: 'Check a proxy before you put an account on it: the free checker says whether it works with Telegram and whether it holds its IP.',
           }],
+          ['note', GUIDANCE_LIMIT],
           ['linkout', { href: '/guides/account-manager', label: 'Next: Account Manager' }],
         ],
       },
@@ -645,7 +661,14 @@ const GUIDES = [
         id: 'what-it-is',
         title: 'What it is',
         blocks: [
-          ['p', "Account Manager is where accounts enter ATREOX. You import them here, give each one a proxy, check them, and every module takes its accounts from this list. The page has two tabs at the top: Manager (the accounts) and History (how each imported batch has held up)."],
+          ['p', "Account Manager is where accounts enter ATREOX. You import them here, give each one a proxy, check them, and every module takes its accounts from this list. Five tabs cover the working pool and its history:"],
+          ['kv', [
+            ['Manager', 'The account list, status tiles, imports, checks and bulk actions.'],
+            ['Proxies', 'The canonical shared proxy inventory, including free proxies available to Autoreger.'],
+            ['History', 'How each imported batch has held up.'],
+            ['Activity', 'Connection timelines by account and source.'],
+            ['Sellers', 'Aggregated seller outcomes from workspaces that share their batch statistics.'],
+          ]],
           ['figure', {
             src: '/public/screenshots/account-manager/accounts-table.png',
             w: 1400, h: 855,
@@ -692,37 +715,32 @@ const GUIDES = [
         id: 'proxies',
         title: 'Proxies',
         blocks: [
-          ['p', "Every account needs its own proxy, sticky (never rotating) with a hold time, in the same country as the account's phone number. The page warns you when that is not the case:"],
+          ['p', "Give every account its own static or sticky country-matched proxy. The Proxies tab holds the shared inventory; the Manager tab warns you when an assignment needs attention:"],
           ['kv', [
             ['Red banner', "Several active accounts share one proxy. Reassign now gives them separate proxies. If the sharing is on purpose, This is intentional — keep them silences the warning until another account joins that proxy."],
-            ['Amber banner', "Accounts on a proxy that does not hold its exit IP. The IP can change while the account is connected, and Telegram then ends the session. Click the number to show those accounts; the banner offers to add a hold time or to reassign them."],
-            ['Reassign proxies', "Top right. Choose the accounts, paste one proxy line per account, and press Preview to see which proxy goes to which account before anything is saved. It applies only when the number of lines matches the number of accounts and every line holds its exit IP."],
+            ['Amber banner', "Accounts on a proxy that does not hold its exit IP. The address can change while an account is connected, which can invalidate the session. Click the number to show those accounts; the banner offers to add a hold time or to reassign them."],
+            ['Reassign proxies', "Top right in Manager. Choose the accounts, paste one proxy line per account, and press Preview to see which proxy goes to which account before anything is saved. It applies only when the number of lines matches the number of accounts and every line holds its exit IP."],
           ]],
-          ['p', "For one account, open it and use Edit proxy in its Proxy block."],
-          ['linkout', { href: '/guides/proxies-for-telegram-accounts', label: 'How to choose proxies' }],
+          ['p', "For one account, open it and use Edit proxy in its Proxy block. Use the Proxies tab to add unassigned inventory or check free rows without touching accounts."],
+          ['linkout', { href: '/guides/proxies-for-telegram-accounts', label: 'Shared inventory and proxy checks' }],
         ],
       },
       {
         id: 'checks',
         title: 'Checks',
         blocks: [
-          ['p', "Select accounts, open the Checks folder and pick a check. Run Check capability on every new batch: the engine does not use an account until its capability check has run."],
-          ['figure', {
-            src: '/public/screenshots/account-manager/bulk-checks.png',
-            w: 1400, h: 364,
-            alt: 'Checks folder open in the bulk actions bar: Check health, Check proxy, Check capability, Check spamblock',
-            caption: 'The Checks folder.',
-          }],
+          ['p', "Select accounts and open Checks for health, spamblock and proxy checks. Check health runs the authorization check first, then a capability check only when health is active. Capability also keeps its own control: press Recheck selected in the capability summary above the list, or open one account and press Check capability. Commenting does not use an account until a capability check gives it a verdict."],
           ['table', {
-            head: ['Check', 'What it tells you'],
+            head: ['Check', 'Where', 'What it tells you'],
             rows: [
-              ['Check health', "Whether the session is still logged in, or the account is banned or deleted. It cannot see a spamblock or a freeze."],
-              ['Check proxy', "Whether the proxy works and reaches Telegram, its speed, and which country Telegram sees. It never touches the account's session."],
-              ['Check capability', `Whether the account can do what the modules need: find a public channel by username, read it and post. Shows ok, frozen, no resolve or can't post in the Check column. check failed means it could not decide (timeout, dead proxy); run it again. “${CHECK_BLIND_LABEL}” means the posting test got no answer, usually because Telegram rate-limited the check, so it is not a verdict. The engine re-checks it by itself about 6 to 12 hours after the check; you can also run Check capability yourself.`],
-              ['Check spamblock', "Asks @SpamBot, Telegram's own bot, whether the account is limited. This one sends one message to @SpamBot; the other three send nothing."],
+              ['Check health', 'Checks folder', "Runs health first and capability second only when health is active. A healthy result requires both active health and an ok capability verdict. Authorization alone is not enough, and an inconclusive capability result never activates an account. This action does not check spamblock."],
+              ['Check for spamblock', 'Checks folder', "Asks @SpamBot, Telegram's own bot, whether the account is limited. This check sends one message to @SpamBot."],
+              ['Check proxy', 'Checks folder or account Overview', "Whether the proxy works and reaches Telegram, its latency, and which country Telegram sees. It does not use the account's session or determine the account's standing."],
+              ['Check capability / Recheck selected', 'Capability summary or account Overview', `Whether the account can find a public channel by username, read it and post. Shows ok, frozen, no resolve or can't post in the Check column. check failed means it could not decide; run it again. “${CHECK_BLIND_LABEL}” means the posting test got no answer, so it is not a verdict. Automatic rechecks also run when verdicts become due.`],
             ],
           }],
-          ['p', "Each check can run on the same account once every five minutes."],
+          ['p', "A bulk capability run shows checked / total progress above the account list. Recheck whole pool is the corresponding all-account action."],
+          ['p', "Proxy, network and unknown outcomes are not proof of a ban. During Check health, only explicit Telegram account or session verdicts change the stored health status; an unknown or unreachable outcome leaves it unchanged. Capability has its own verdict, and an unknown capability result is not active/healthy success."],
         ],
       },
       {
@@ -734,12 +752,12 @@ const GUIDES = [
             src: '/public/screenshots/account-manager/status-tiles.png',
             w: 1400, h: 102,
             alt: 'Seven status tiles: Active, In work, Unchecked, Spamblock, Invalid, Frozen, Needs reauth',
-            caption: 'Every account is in exactly one tile, except In work, which is part of Active.',
+            caption: 'Every account is in exactly one tile; In work separates accounts currently held by a module or job.',
           }],
           ['table', {
             head: ['Tile', 'Means', 'What to do'],
             rows: [
-              ['Active', 'Healthy accounts. Accounts in cooldown, at their daily limit or paused are counted here too; the row says which.', 'Nothing.'],
+              ['Active', 'Accounts in the working pool, including cooldown, daily-limit and paused states. An inconclusive check can also remain here; read the Check and Status cells rather than treating Active as a health guarantee.', 'Review the row if its last check was inconclusive.'],
               ['In work', 'Active accounts a module is using right now (commenting pool, a Parser search, folder creation). Hover for the split.', 'Nothing.'],
               ['Unchecked', 'No capability check yet, or the proxy is down so the engine cannot reach the account.', 'Run Check capability; if the row says proxy down, fix the proxy.'],
               ['Spamblock', '@SpamBot says the account is limited, or its capability check says can’t post.', 'See Spamblock, freeze and shadow-ban below.'],
@@ -748,29 +766,24 @@ const GUIDES = [
               ['Needs reauth', 'The engine failed to reconnect it three times in a row, or it is not responding. Accounts you parked as disabled are counted here too.', 'Recover from tdata, or check the proxy if the row says not responding.'],
             ],
           }],
+          ['p', "The tiles classify stored verdicts and connection state; they are not automatic engine certification that an account is safe or will remain available."],
         ],
       },
       {
         id: 'bulk-actions',
         title: 'Bulk actions',
         blocks: [
-          ['p', "Tick accounts (shift-click selects a range), then open one of the three folders above the list. Actions run only on the ticked accounts you can see; one bulk action runs at a time."],
-          ['figure', {
-            src: '/public/screenshots/account-manager/bulk-accounts.png',
-            w: 1400, h: 495,
-            alt: 'Accounts folder open: Apply template, Reset counts, Leave folders, Supervise, Recover from tdata, Delete accounts',
-            caption: 'The Accounts folder. Checks and Protection sit beside it.',
-          }],
+          ['p', "Tick accounts (shift-click selects a range), then open one of the four folders above the list: Accounts, Checks, Protection or Profiles. Actions run only on the ticked accounts visible under the current filter; selected rows hidden by that filter are not touched."],
           ['kv', [
-            ['Apply template', 'Puts a profile template on the selected accounts. See Profile templates below.'],
-            ['Reset counts', "Sets today's comment counter back to zero, so accounts stopped at their daily comment limit can post again today. The limit itself does not change."],
-            ['Leave folders', 'Takes the accounts out of the Telegram folders they joined through ATREOX, and by default out of those folders’ channels too.'],
-            ['Supervise', 'Keeps the accounts out of Neurocommenting, NeuroDialogs and Mass Reactions until seven days after import. The Supervise column counts x/7. The days count from import, not from when you press it, and it cannot be switched off; it ends by itself at 7/7.'],
-            ['Recover from tdata', 'Replaces a dead session with a new one from a tdata upload: one account, or several from one upload.'],
-            ['Delete accounts', 'Removes the accounts after a confirmation. Cannot be undone.'],
-            ['Checks', 'The four checks above.'],
-            ['Protection', 'Terminate other sessions, Reauthenticate, Download new tdata, Set 2FA. See Account Protection.'],
+            ['Accounts', 'Reset counts, Leave folders, Supervise, Recover from tdata, Download tdata, Download session + JSON and Delete accounts.'],
+            ['Checks', 'Check health, Check for spamblock and Check proxy. Capability rechecks use the summary above the list.'],
+            ['Protection', 'The account-protection sequence, Get login code, Online & offline and privacy controls.'],
+            ['Profiles', 'Apply template; set photo, names, birth date, username and bio; remove photo, username and bio; clear last name; and stop a running Profiles action. Set username works on one selected account because usernames must be unique.'],
           ]],
+          ['p', "Set birth date is optional. Use it only for accurate adult profile data that you are entitled to record; it is not required to complete a profile and does not change any Telegram restriction."],
+          ['p', "Online & offline has two online modes. Immediate runs one finite window with no automatic restart. Randomized daily repeats one online window per account per day until you press Go offline. You can also schedule an offline transition with a delay plus a random addition; closing the dialog does not cancel active timers or schedules."],
+          ['p', "Supervise keeps accounts out of Neurocommenting, NeuroDialogs and Mass Reactions until seven days after import. Reset counts only resets today's comment counter; it does not change the daily limit. Delete accounts asks for confirmation and cannot be undone."],
+          ['note', GUIDANCE_LIMIT],
           ['linkout', { href: '/guides/account-protection', label: 'Account Protection: the step-by-step sequence' }],
         ],
       },
@@ -794,9 +807,9 @@ const GUIDES = [
           ['table', {
             head: ['', 'What it is', 'How the dashboard shows it', 'What to do'],
             rows: [
-              ['Spamblock', 'Telegram limits the account from sending, usually after too much activity or reports.', 'Spamblock tile; spamblock on the row after Check spamblock.', 'Take it out of its module and let it rest. Open @SpamBot in Telegram: it says whether the limit is temporary and until when, and lets you ask for a review.'],
+              ['Spamblock', 'Telegram limits the account from sending, usually after too much activity or reports.', 'Spamblock tile; spamblock on the row after Check for spamblock.', 'Take it out of its module and let it rest. Open @SpamBot in Telegram: it says whether the limit is temporary and until when, and lets you ask for a review.'],
               ['Write-ban', 'Telegram refuses the account’s messages, while it can still read.', 'Spamblock tile; can’t post in the Check column after Check capability.', 'Modules stop using it. The engine re-checks it by itself a day after the verdict; if it can post again, it goes back to work. A re-check that gets no answer does not count: the account stays can’t post until a check shows it can post again.'],
-              ['Frozen', 'Telegram blocks the account from finding channels by username and reading them. Check health cannot see it.', 'Frozen tile; frozen or no resolve in the Check column after Check capability.', 'Do not delete it straight away. Modules stop using it, and the engine re-checks it by itself once the verdict is 7 days old; if it passes, it goes back to work.'],
+              ['Frozen', 'Telegram blocks the account from finding channels by username and reading them. The authorization step alone cannot see it; Check health therefore adds a capability check after active health.', 'Frozen tile; frozen or no resolve in the Check column after Check capability.', 'Do not delete it straight away. Modules stop using it, and the engine re-checks it by itself once the verdict is 7 days old; if it passes, it goes back to work.'],
               ['Shadow-ban', 'Comments look sent but nobody else sees them. Telegram gives no status for this.', 'Nothing directly: the account keeps posting, but its comments do not appear.', 'Look at the channel from another account. If the comments are missing, take the account out of work and run Check capability.'],
             ],
           }],
@@ -807,13 +820,13 @@ const GUIDES = [
         id: 'profile-templates',
         title: 'Profile templates',
         blocks: [
-          ['p', "An account with no picture, no bio and a default name looks like a bot to anyone who clicks it. A template is a profile you build once — name, surname, bio and avatar — and put on a whole batch."],
+          ['p', "A template is a reusable set of profile fields — name, surname, bio and avatar — that you can apply to selected accounts. Use accurate information and media you are entitled to use."],
           ['steps', [
             "Open Profile Templates in the sidebar and press New template.",
             "Fill in Template name (only you see it), Name, Surname (optional), Description (the bio) and Avatar (optional, PNG or JPEG up to 5 MB).",
             "In Description, {first_name} is replaced by the template's Name. Keep an eye on the second counter: the bio after that replacement must fit in 70 characters.",
             "Press Create.",
-            "In Account Manager, tick the accounts, open Accounts, press Apply template and pick the template. Closing the dialog does not stop it; a progress widget in the corner keeps track.",
+            "In Account Manager, tick the accounts, open Profiles, press Apply template and pick the template. Closing the dialog does not stop it; a progress widget in the corner keeps track.",
           ]],
           ['figure', {
             src: '/public/screenshots/account-manager/template-dialog.png',
@@ -821,25 +834,24 @@ const GUIDES = [
             alt: 'Create template dialog with Template name, Name, Surname, Description with 200 and 70 character counters, and Avatar',
             caption: 'Every account the template is applied to gets exactly these values.',
           }],
-          ['p', "Every account gets exactly the same name, bio and picture. If you want a batch that does not look like one batch, make several templates and apply each to a different group."],
+          ['p', "Every selected account receives the values in the chosen template. Applying one changes Telegram profile data; it does not change Telegram's rules or any account verdict."],
           ['p', "Applying is paced: one profile change per account per hour, 30–90 seconds between accounts, and three Telegram flood-waits in a row pause the run for 30 minutes. An account changed less than an hour ago is skipped and reported."],
-          ['callout', [
-            "A/B testing templates: create a separate Telegram invite link to your own channel for each template (Telegram lets one channel have many invite links and shows how many people joined through each) and put each link in its template's bio. A fair test needs at least 100 accounts per template, all posting about the same number of comments over a week. Then compare joins per link.",
-          ]],
         ],
       },
       {
         id: 'first-day',
-        title: 'A new batch, in order',
+        title: 'A new batch: checks and optional setup',
         blocks: [
           ['steps', [
             "Import the batch with one proxy per account.",
-            "Select all and run Check health, then Check capability. Check spamblock too if you want to know the starting state.",
-            "Press Supervise, so no outreach module can use the accounts during their first seven days.",
-            "Start the protection sequence and, in parallel, Active Warmup for one week.",
-            "Apply a profile template.",
-            "After the week, start Neurocommenting at 3 comments per account per day and raise the daily limit by 1 every day.",
+            "Select all and run Checks → Check health, then read both the health and capability verdicts. Run Checks → Check for spamblock too if you want to know the starting state.",
+            "Choose Supervise if you want to keep the accounts out of Neurocommenting, NeuroDialogs and Mass Reactions during the current seven-day supervision window measured from import.",
+            "Run any protection steps and apply accurate profile information as separate, explicit actions.",
+            "If you enable Active Warmup, review its per-account settings; it stays enabled until you disable it. Before any commenting, review current verdicts and your chosen limits rather than following a fixed engagement ramp.",
           ]],
+          ['p', "Use one stable, dedicated proxy per account and keep it unchanged. Day 0 and Day 1 are quiet observation: no repeated logins, profile churn or bulk actions. An account that is stable can move to the next checkpoint at Day 3; waiting is not a survival guarantee."],
+          ['p', "You do not need a new tdata session before every NCOM run. Use the current authorized session and require a fresh capability-ok result. Fresh tdata is a backup or recovery mechanism when that session dies, not an unfreeze action and not a prerequisite for commenting."],
+          ['p', "For SpamBlock, use Account Manager → Checks → Check for spamblock: ATREOX asks @SpamBot through the sessions already stored. You can also open @SpamBot directly in that account's Telegram app and press Start. Do not create extra sessions just to run the check."],
           ['linkout', { href: '/guides/account-protection', label: 'Next: Account Protection' }],
         ],
       },
@@ -994,12 +1006,12 @@ const GUIDES = [
     slug: 'active-warmup',
     url: 'active-warmup',
     group: 'module',
-    short: 'Human activity before work',
+    short: 'Configured account activity',
     title: 'Active Warmup',
-    summary: 'Accounts read, scroll and react like ordinary users so they have a history before they start commenting. How to start it, what each setting does, and how long to warm a new batch.',
-    seoTitle: 'Warm up Telegram accounts before commenting: Active Warmup',
+    summary: 'Configure reading, reactions, joins and other Telegram actions, with per-account schedules, caps and explicit enablement.',
+    seoTitle: 'Active Warmup: Telegram activity schedules and limits',
     seoDescription:
-      'Warm up new Telegram accounts for a week before they comment: human-like reading, reactions and joins, safe hourly and daily caps, schedules, and how to start commenting after.',
+      'Configure Active Warmup actions, schedules, hourly and daily caps, economy mode and target channels, and understand the separate Added and enablement clocks.',
     module: 'active-warmup',
     video: null,
     body: [
@@ -1007,11 +1019,10 @@ const GUIDES = [
         id: 'what-it-is',
         title: 'What it does',
         blocks: [
-          ['p', "Active Warmup has accounts do ordinary things — read channels, scroll, mark messages read, search, and later react and join — so that when they start commenting they have a history behind them."],
-          ['callout', [
-            "Testing a new batch: give it one week of Active Warmup and protection first. Then start Neurocommenting at 3 comments per account per day and raise the daily limit by 1 every day. The limit is set in the Neurocommenting Commenting Pool (Set limit) and resets at 00:00 UTC.",
-          ]],
+          ['p', "Active Warmup performs the Telegram actions you configure — reading channels, scrolling, marking messages read, searching, and, when eligible, reacting and joining. Each account has its own saved settings and action log."],
+          ['p', "Neurocommenting also has a Warmup switch, but that switch only caps comment rates; it does not run these Active Warmup actions."],
           ['p', "Active Warmup is separate from Supervise in Account Manager. Supervise only keeps accounts out of the outreach modules for seven days after import; it does not make them do anything. Turning one on does not turn on the other."],
+          ['note', GUIDANCE_LIMIT],
         ],
       },
       {
@@ -1029,7 +1040,7 @@ const GUIDES = [
             alt: 'Warmup Pool: Available accounts on the left, Supervised accounts on the right with Active - Normal and Active - Careful badges',
             caption: 'Enrolled accounts move to the right, with their current intensity.',
           }],
-          ['p', "Enrolled accounts stay enrolled until you stop them: Disable on a row, or Stop all at the top. Edit (the pencil) loads one account's settings so you can change just that account. However many accounts are enrolled, only 3 are connected and working at the same time."],
+          ['p', "Enrolled accounts stay enrolled until you stop them: Disable on a row, or Stop all at the top. Edit (the pencil) loads one account's settings so you can change just that account. Connections and simultaneous activity are bounded by the engine's configured worker cap rather than by the number enrolled."],
         ],
       },
       {
@@ -1043,7 +1054,7 @@ const GUIDES = [
             caption: 'Accounts act only inside the activity windows.',
           }],
           ['kv', [
-            ['Auto-adapt by account stage', 'On by default. Picks the intensity from how long ago the account was imported: under 7 days Careful, 7–30 days Normal, over 30 days Aggressive.'],
+            ['Auto-adapt by account stage', 'On by default. Uses the account’s Added timestamp in Account Manager — the import or Autoreger promotion time, not the Telegram registration date: under 7 days Careful, 7–30 days Normal, 30 days or more Aggressive.'],
             ['Activity windows', 'The hours accounts may act, in the timezone below. Default: 09:00–11:00 and 15:00–18:00. With no windows, accounts may act at any hour, still within their caps.'],
             ['Client timezone', 'The timezone the windows are read in.'],
             ['Random breaks', 'On by default. Now and then makes the pause between two actions much longer, so activity is not evenly spaced.'],
@@ -1054,7 +1065,7 @@ const GUIDES = [
         id: 'limits',
         title: 'Safety limits',
         blocks: [
-          ['p', "Caps per account. While Auto-adapt is on, the four fields are greyed out and the caps come from the preset the account's age picks:"],
+          ['p', "Caps per account. While Auto-adapt is on, the four fields are greyed out and the caps come from the preset selected by the Added timestamp:"],
           ['table', {
             head: ['Preset', 'Actions / hour', 'Actions / day', 'Joins / day', 'Saved Messages / day'],
             rows: [
@@ -1071,8 +1082,8 @@ const GUIDES = [
             caption: 'Turn Auto-adapt off to pick a preset or type your own caps.',
           }],
           ['kv', [
-            ['Progressive increase', 'On by default. Day 1 of warmup runs at 30% of the caps, rising to 100% by day 7.'],
-            ['Maintenance', 'Not something you pick. After 60 days in warmup, an account drops to these low caps by itself.'],
+            ['Progressive increase', 'On by default. Uses the separate current-enablement timestamp, not Added: day 1 starts at 30% of the applicable caps and reaches 100% by day 7. Editing settings preserves that clock; disabling and re-enabling starts a new enablement.'],
+            ['Maintenance', 'Not something you pick. By default, 60 days from that same enablement timestamp the engine caps the account at these maintenance values. It does not disable the account.'],
             ['Joins / day', 'Counts only joining groups and channels. 0 means the account never joins.'],
             ['Saved Messages / day', "Counts the two Saved Messages actions. They only write to the account's own Saved Messages, never to other people."],
           ]],
@@ -1090,7 +1101,7 @@ const GUIDES = [
             caption: 'Reading only by default. Badges show what is blocked and why.',
           }],
           ['kv', [
-            ['3+ days old', 'Reactions, Story views and Joining groups work only on accounts imported at least 3 days ago.'],
+            ['3+ days after Added', 'Reactions, Story views and Joining groups work only when the account’s Added timestamp in Account Manager is at least 3 days old.'],
             ['Economy mode', 'On by default. Turns off the traffic-heavy actions (videos, voice messages, GIFs and inline bots, sticker packs, story views), which use a lot of proxy traffic.'],
             ["Reapply account's template", "Re-applies the profile template the account already has. Does nothing on an account that never had one."],
             ['Never', 'Accounts never message each other. There is no such action.'],
@@ -1103,7 +1114,7 @@ const GUIDES = [
         blocks: [
           ['kv', [
             ['Channel list', 'Optional. Channels for these accounts to read and join, separated by commas or new lines. Left empty, accounts read channels that Channel Parser has found. While that list has fewer than 20 channels, accounts without their own list only view their dialogs.'],
-            ['Allow reading/joining my own channels', 'Off by default. A fresh account that reads only your own channels is a giveaway, so turn it on only for accounts past their first warmup stage.'],
+            ['Allow reading/joining my own channels', 'Off by default. Controls whether channels marked as your own may be selected as warmup targets; enable it only when you intentionally want those channels included.'],
           ]],
         ],
       },
@@ -1346,10 +1357,10 @@ const GUIDES = [
     group: 'module',
     short: 'AI comments under new posts',
     title: 'Neurocommenting',
-    summary: "Set up AI comments on Telegram channels: the pool and daily limits, channels and folders, persona, the Settings section, and the ramp for new accounts.",
+    summary: "Set up AI comments on Telegram channels: the pool and daily limits, channels and folders, persona, on-demand connections and current Warmup behavior.",
     seoTitle: 'Automate Telegram comments with AI: full setup',
     seoDescription:
-      'Set up AI comments on Telegram channels: account pool, daily comment limits, channels and folders, persona, AI Protection and AI Autoreply, and a safe ramp for new accounts.',
+      'Set up AI comments on Telegram channels: account pool, daily comment limits, channels and folders, persona, demand-only connections, and the current Warmup rate-cap defaults.',
     module: 'neurocommenting',
     video: null,
     body: [
@@ -1357,7 +1368,7 @@ const GUIDES = [
         id: 'what-it-does',
         title: 'What it does',
         blocks: [
-          ['p', "Neurocommenting watches the channels you list. When a new post appears, an account from your pool writes a comment with AI, waits a human-like delay and posts it."],
+          ['p', "Neurocommenting watches the channels you list. When a new post appears, an account from your pool writes a comment with AI, waits the configured delay and posts it."],
           ['p', "It needs three things: accounts in the pool, channels to watch, and an active persona (the prompt the comments are written with)."],
         ],
       },
@@ -1366,13 +1377,13 @@ const GUIDES = [
         title: 'Set it up',
         blocks: [
           ['steps', [
-            "Prepare the accounts first: one week of Active Warmup and the protection steps. Brand-new accounts that start commenting at once are the fastest way to lose them.",
+            "Review the Account Manager checks and decide whether Account Protection and Active Warmup fit your accounts and policies. They are separate explicit actions, not Telegram requirements, and they carry no outcome guarantee.",
             "Add accounts to the Commenting Pool: the arrow on a row moves one account; tick several to move them together.",
-            "Set a daily limit. For new accounts start at 3 (see Daily limit).",
+            "Set a daily limit if your operating policy requires one. There is no per-account daily limit until you set one.",
             "Add channels: Channels → Add channel(s), one @username or t.me link per line. Or press Start commenting on rows in Channel Parser.",
             "Press Auto-assign channels, so every channel has an account that handles it.",
             "Pick a persona. Copy the closest built-in and edit the copy.",
-            "Leave the delay at Recommended (480–1500 s) and press Start. If accounts, channels or a persona are missing, a preflight dialog lists what is missing before anything runs.",
+            "Review the delay and Warmup settings, then press Start. If accounts, channels or a persona are missing, a preflight dialog lists what is missing before anything runs.",
           ]],
           ['plink', [
             'Before step 1: ',
@@ -1381,6 +1392,7 @@ const GUIDES = [
             { text: 'Account Protection', href: '/guides/account-protection' },
             '.',
           ]],
+          ['note', GUIDANCE_LIMIT],
         ],
       },
       {
@@ -1392,14 +1404,14 @@ const GUIDES = [
             alt: 'Neurocommenting Module control: Running with uptime, Auto-continue on, Warmup off, Stop button, a progress bar with the line “This session ends … — the next one starts after a short break”, and Delay settings below with Min 480 and Max 1500 seconds.',
             caption: 'Module control while running. The bar fills up until the session ends itself.',
           }],
-          ['p', "Start connects the accounts in the pool (this can take a couple of minutes; Cancel start stops it) and begins watching the channels. Changes to the pool, the channel list, the delay and limits are picked up on the next round, about once a minute. You do not need to restart."],
+          ['p', "Start loads the pool metadata and begins watching the channels; it does not connect the whole pool up front. Accounts connect on demand when a resolver, check, join or send needs them. Changes to the pool, the channel list, the delay and limits are picked up on the next round, about once a minute. You do not need to restart."],
           ['table', {
             head: ['Control', 'What it does'],
             rows: [
               ['Session cap', 'A session runs for up to 10 hours, then the engine stops itself cleanly. The bar shows how far it is and when it ends.'],
               ['Auto-continue', 'On (default): after the session the engine takes a random break of 90 to 210 minutes and starts the next session by itself. The panel shows “Between sessions — the next one starts …”. Off: it stays stopped until you press Start.'],
               ['Stop', 'Ends the session. Comments still waiting out their delay are cancelled and their posts go back in the queue for later. The Queued posts card under Control shows the queue, and you can clear it there while Neurocommenting is stopped.'],
-              ['Warmup', 'Off by default. When on, each account starts at 1 comment an hour and 3 a day and climbs to full speed over 14 days from when it was added. This is separate from the daily limit and from the Active Warmup module.'],
+              ['Warmup', 'On (default): an unset owner setting behaves as enabled. Each account’s effective caps start at 1 comment an hour and 3 a day and rise linearly to the configured caps over 14 days from its Added timestamp in Account Manager, not from Start or the Telegram registration date. This rate cap is separate from the manual daily limit and from Active Warmup.'],
               ['Delay before commenting', 'The random wait between writing a comment and posting it. Recommended 480–1500 s (8–25 min). Presets fill the fields; Save applies them.'],
               ['Engine logs', 'Live log of what the engine decides. Open it when something looks wrong.'],
             ],
@@ -1432,9 +1444,7 @@ const GUIDES = [
             ],
           }],
           ['p', "Assignment is a preference. If the assigned account cannot post right now (cooldown, paused, at its limit), another account from the pool takes the post. Accounts outside the pool are never used."],
-          ['callout', [
-            "Ramp for new accounts: after a week of warmup and protection, start Neurocommenting at 3 comments per account per day and raise the daily limit by 1 every day (3, 4, 5, …). Use Set limit once a day to raise it.",
-          ]],
+          ['p', "The Warmup switch changes effective rate caps from the Added timestamp; Set limit, Clear limits and Reset counts are separate manual controls. A cap is a ceiling, not a target or an outcome guarantee."],
         ],
       },
       {
@@ -1585,7 +1595,7 @@ const GUIDES = [
         title: 'Common mistakes',
         blocks: [
           ['bullets', [
-            "Starting new accounts without warmup and protection, or at a high daily limit. Start at 3 per day and add 1 a day.",
+            "Treating warmup, protection or a daily limit as a guarantee. Those settings only change product behavior; Telegram determines every account and delivery outcome.",
             "Putting an account in two modules. It is refused; take it out of the other module first.",
             "Putting the folder creator into the commenting pool, or opening a folder link in your own Telegram.",
             "A persona without a skip instruction. It comments on posts it should leave alone.",
@@ -1921,10 +1931,10 @@ const GUIDES = [
     short: 'Register accounts, not buy them',
     title: 'Autoreger',
     summary:
-      'Register new Telegram accounts on your own keys and proxies: SMS, captcha and email handled automatically, with pacing built for survival.',
+      'Register accounts with your provider keys, TE device profiles and shared proxy inventory, then review staged records before adding them to Account Manager.',
     seoTitle: 'Auto-register Telegram accounts with your own proxies',
     seoDescription:
-      'Automatic Telegram account registration: SMS verification through your own provider key, captcha and email solved, one socks5 proxy per account, silence after registration. A guide to the ATREOX Autoreger module.',
+      'Autoreger setup: SMS and captcha keys, AntiSafety temporary mail, TE profile pools and API pairs, shared proxies, and explicit Account Manager promotion.',
     module: 'autoreger',
     video: null,
     body: [
@@ -1932,41 +1942,90 @@ const GUIDES = [
         id: 'what-it-does',
         title: 'What it does',
         blocks: [
-          ['p', "Autoreger registers new Telegram accounts. It goes through the whole flow — sign up, SMS verification, captcha, email confirmation — on accounts that land straight in Account Manager when they are done."],
-          ['p', "It runs on your keys and your proxies. You bring your own SMS provider key (HeroSMS), your own captcha solver (CapSolver, 2Captcha or Anti-Captcha), your own email key, and your own socks5 proxies. Nothing is registered from our addresses, ever: one account, one proxy, and a proxy is never reused for a second registration on the same day."],
+          ['p', "Autoreger registers new Telegram accounts through your SMS provider, captcha solver and proxies. It has three tabs: Provider for number sources and registration settings, Parameters for device-profile pools, and Manager for manual registration and finished registration records."],
+          ['p', "A successful registration is staged in Manager with its date and saved credentials. It does not enter Account Manager automatically: select the records there and press Add to Account Manager when you are ready to use them."],
           ['callout', [
-            "Autoreger is its own subscription — it is not part of the full licence and cannot be bought as part of a module selection. There is a monthly price and a 24-hour day pass for one heavy registration day.",
+            "Autoreger is its own subscription — it is not part of the full licence and cannot be bought as part of a module selection. There is a monthly price and a 24-hour day pass.",
           ]],
+          ['note', GUIDANCE_LIMIT],
         ],
       },
       {
         id: 'survival-first',
-        title: 'Survival first',
+        title: 'Provider settings and keys',
         blocks: [
-          ['p', "The module's one goal is accounts Telegram does not ban. Everything else — speed, volume — comes second. The rules it runs by:"],
-          ['bullets', [
-            "Geo coherence: the proxy's country must match the SMS number's country. A Russian number through a US proxy is the loudest possible signal.",
-            "Honest device fingerprints: a real device model, a real system version, a language that matches the proxy's country. Never the newest flagship, never a blank profile.",
-            "Human pacing: pauses between steps, retries that wait, registrations spread over the day — never a burst at 03:00.",
-            "Silence after registration: no username, no avatar, no bio, no warmup, no comments. A fresh account that starts posting within minutes of birth is the definition of a bot. Let it rest.",
-            "Gentle failure: if Telegram refuses a step, the attempt stops and the proxy cools down. Pushing through a refusal is how batches die.",
+          ['p', "Open Provider and configure the services the registration flow will use. Get each key from the corresponding provider account or dashboard. These keys authorize paid third-party services and you must keep them secret; never expose them in exports, screenshots or recordings. ATREOX does not supply numbers, captcha solving, mail or AntiSafety usage."],
+          ['kv', [
+            ['SMS provider key', 'Required for buying numbers and receiving the phone code. Add number-source rows with their provider, country, optional operator, price ceiling and delivery channel; a row can use its own key or the saved settings key.'],
+            ['Captcha key', 'Required when a captcha needs solving. CapSolver, 2Captcha and Anti-Captcha are supported.'],
+            ['AntiSafety key + AID', 'Paste the AntiSafety master API key and the App ID (AID) from its dashboard. AntiSafety supplies temporary mail when Telegram requires email setup and supports push devices for later login codes.'],
+            ['Optional separate mail key', 'If you use a separate mail provider instead of AntiSafety temporary mail, configure that provider’s own mail key. Do not assume your SMS key authorizes mail.'],
           ]],
-          ['p', "A registered account rests after creation. It appears in Account Manager with its creation date and the proxy it was born on, and it joins the normal protection flow from there."],
+          ['p', "Use one stable proxy per account, with the exit country matched to the SMS number. A dedicated sticky port is part of that proxy identity; changing it changes the account's route."],
+          ['p', "The first phone code still arrives through the selected SMS, voice or flashcall route. An email code is a separate setup step, not a substitute for that phone code. Downloads use the browser's default destination; there is no folder picker."],
         ],
       },
       {
         id: 'setup',
-        title: 'Set it up',
+        title: 'Parameters: save a device-profile pool',
         blocks: [
-          ['steps', [
-            "Buy the Autoreger module — monthly, or a day pass if one heavy day is the plan.",
-            "In the module's Settings, paste your SMS provider key (HeroSMS). The same key also covers email verification if the provider offers it.",
-            "Paste your captcha solver key (CapSolver, 2Captcha or Anti-Captcha).",
-            "Add socks5 proxies — one per account you want to register. Each proxy is used for exactly one registration, then rests.",
-            "Set your daily cap. The default is gentle on purpose; the ceiling exists so nobody burns a batch in a night.",
-            "Press Start. Each finished account lands in Account Manager, marked as registered, with its creation date.",
+          ['p', "Every registration draws a device profile and its api_id/api_hash from the pool saved in Parameters. Generate or import a pool and save it before starting Provider registration. Professional APP ID and HASH pairs are credentials too; keep them private."],
+          ['options', [
+            { text: 'Beginner: builds a pool from Telegram Expert (TE) presets for the official Telegram Android client, including its preset API pair. Choose manufacturers, app versions, languages and timezone.', badge: 'TE presets' },
+            { text: 'Professional: paste your own device values and APP ID and HASH pairs (api_id:api_hash, one per line), with the device code, class, languages and timezone you choose.' },
           ]],
-          ['p', "Registration needs an SMS number for each account. Numbers come from your provider's pool and cost per number on their pricing — that is paid to them, not to us."],
+          ['steps', [
+            'Choose Beginner or Professional and set the generation count and profile values.',
+            'Press Generate and inspect the rows. Alternatively, import a TE Base.db params file to preview its device profiles.',
+            'Use Save as registration pool to bind the previewed rows to registrations. Build & download Base.db is a separate export action and does not replace saving the pool.',
+            'Return to Provider, set the account count and press Start. The run control shows the saved pool size.',
+          ]],
+          ['p', "An empty pool, or one without an API pair, cannot start Provider registration. A saved pool controls registration inputs; it is not a promise that Telegram will accept every fingerprint."],
+        ],
+      },
+      {
+        id: 'registration-settings',
+        title: 'AntiSafety and registration settings',
+        blocks: [
+          ['table', {
+            head: ['Setting', 'Current behaviour'],
+            rows: [
+              ['ReCaptcha bypass mode', 'High score (recommended) is the default AntiSafety mode. Low score is also available; the mode is a provider setting, not a delivery guarantee.'],
+              ['Verification code wait time (s)', 'How long a slot waits before cancelling the number. The recommended value is 300 seconds, not a fixed completion time.'],
+              ['Blacklist window (days)', 'Number Intel checks bought numbers against shared reports within this lookback window. The default and maximum are 30 days; Filter statuses chooses which reports reject a number.'],
+              ['Take push from reserve older than (h)', 'Failed-attempt push tokens can be parked and reused after this age. The default is 24 hours; a token attached to a landed account stays with that account.'],
+              ['Strict geo check', 'Refuses a registration when the proxy country cannot be established or does not match the number country.'],
+              ['Set 2-FA', 'Random gives each account its own saved password, One for all accounts uses your fixed password, and Off disables it.'],
+            ],
+          }],
+          ['p', "Daily limit and Parallel registrations bound your run. They do not guarantee a registration rate or outcome; provider stock, Telegram responses and proxy availability still apply."],
+        ],
+      },
+      {
+        id: 'proxies',
+        title: 'Shared proxy inventory',
+        blocks: [
+          ['p', "Autoreger draws from the same canonical inventory as Account Manager → Proxies. Add free SOCKS5 rows there, or release them from accounts, instead of maintaining a separate registration-only list. A proxy attached to a live account is not a free registration proxy."],
+          ['p', "Use static proxies, or sticky proxies with a suitable hold time, and match the proxy exit country to the SMS number country. Each registration attempt holds its own proxy slot; the inventory’s current eligibility and status determine subsequent use."],
+          ['plink', [
+            'Manage and check the pool: ',
+            { text: 'shared proxy inventory', href: '/guides/proxies-for-telegram-accounts#adding' },
+            '.',
+          ]],
+        ],
+      },
+      {
+        id: 'manager',
+        title: 'Manager: review, export and promote',
+        blocks: [
+          ['p', "Manager holds manual SIM registration and the Registered accounts table. Provider and manual registrations remain staged here with their saved credentials until you delete the records or explicitly promote them."],
+          ['steps', [
+            'Select one or more registration rows. The Account Manager column shows Not added or Added.',
+            'Optionally download tdata or session + JSON. Export options affect downloaded copies; Remove 2FA before export is different because it changes the Telegram account after confirmation.',
+            'Press Add to Account Manager to promote the selected records. Registration rows remain in Autoreger Manager for reference and export.',
+            'In Account Manager, run Checks → Check health and read both the health and capability results before treating the account as usable. Promotion is not a health or capability verdict.',
+            'Use Delete from table only for staged records you no longer need. It does not delete the Telegram account or an account already added to Account Manager.',
+          ]],
         ],
       },
       {
@@ -1974,26 +2033,75 @@ const GUIDES = [
         title: 'What it costs you',
         blocks: [
           ['table', {
-            head: ['Item', 'Paid to', 'Roughly'],
+            head: ['Item', 'Paid to', 'Basis'],
             rows: [
               ['The module', 'ATREOX', 'A monthly subscription or a 24-hour day pass.'],
-              ['SMS numbers', 'Your SMS provider', 'Per number, by country.'],
-              ['Captcha solving', 'Your solver service', 'Per solved captcha.'],
-              ['Email verification', 'Your provider', 'Usually part of the same key as SMS.'],
-              ['Proxies', 'Your proxy provider', 'One clean socks5 per account.'],
+              ['SMS numbers', 'Your SMS provider', 'Per number, by provider, country and optional price ceiling.'],
+              ['Captcha solving', 'Your solver service', 'Per solved captcha, at its rates.'],
+              ['AntiSafety', 'AntiSafety', 'Temporary mail, push devices and other usage at its rates.'],
+              ['Optional mail verification', 'Your separate mail provider', 'Only when you configure that provider and its own mail key.'],
+              ['Proxies', 'Your proxy provider', 'Your static or sticky SOCKS5 inventory, billed under your proxy provider’s own terms.'],
             ],
           }],
-          ['p', "The module fee is the engine. The rest is usage, on your accounts, at your provider's prices."],
+          ['p', "The module fee covers ATREOX. Provider usage is billed by your providers under your own accounts and balances; no provider price, stock level or balance is implied here."],
+          ['p', "A delivered SMS code can be billable even if Telegram later rejects registration. This is not pay-only-for-successful-account billing. Cancellation is a request, and any refund or credit follows the actual provider outcome and that provider’s rules; a failed registration does not guarantee a refund."],
+        ],
+      },
+      {
+        id: 'video-script',
+        title: 'Video script: Provider to Account Manager',
+        blocks: [
+          ['p', "Record with every secret masked and without starting a paid registration run. Show each Visual while reading its Spoken narration."],
+          ['table', {
+            head: ['Scene', 'Visual', 'Spoken narration'],
+            rows: [
+              [
+                '1 · Provider keys',
+                'Open Provider with all API fields masked; show the number-source rows and saved settings.',
+                'In Provider, add the keys from your own SMS, captcha and AntiSafety dashboards. These keys authorize paid third-party services, so keep them secret. Each provider charges your own balance for the services you use.',
+              ],
+              [
+                '2 · Parameters pool',
+                'Open Parameters, show Beginner and Professional, then the generated rows and Saved pool.',
+                'In Parameters, generate or import device profiles and inspect the rows. Save as registration pool is required before Provider registration; Build and download Base.db alone does not save the pool. Keep your APP ID and HASH pairs private.',
+              ],
+              [
+                '3 · Shared proxy inventory',
+                'Open Account Manager → Proxies, select eligible rows, press Check proxies and show checked / total progress.',
+                'Autoreger uses the shared Account Manager proxy inventory, not a separate registration-only list. Proxy service is another provider cost. Checks run as a durable background job with bounded parallel work and progress for each selected row.',
+              ],
+              [
+                '4 · Settings and charges',
+                'Show the Provider registration settings and run control without pressing Start.',
+                'Review the number source, delivery route, price ceiling and wait settings before starting. SMS, captcha, AntiSafety, optional mail and proxies are billed by their providers. A delivered SMS code can be billable even if Telegram later rejects registration; cancellation and refunds follow the actual provider outcome.',
+              ],
+              [
+                '5 · Manager promotion',
+                'Open Manager → Registered accounts with credentials concealed; select a staged record.',
+                'Finished registrations stay in Autoreger Manager and are not added to Account Manager automatically. Review the saved record, then press Add to Account Manager only when you explicitly want to promote it. Exports contain sensitive credentials, so store them securely.',
+              ],
+              [
+                '6 · Verify after promotion',
+                'In Account Manager, select the promoted account and show Checks and the capability summary.',
+                'Promotion is not a health or capability verdict. Run Check health, then read both the health and capability results. Proxy, network and unknown outcomes are not proof of a ban; only explicit Telegram verdicts change account status during the check.',
+              ],
+              [
+                '7 · Limitations',
+                'Show the recommendation note in the Autoreger guide.',
+                'These recommendations are not Telegram rules. No device profile, proxy, provider setting or registration flow guarantees delivery, a refund or any account outcome.',
+              ],
+            ],
+          }],
         ],
       },
       {
         id: 'after-registration',
         title: 'After registration',
         blocks: [
-          ['p', "A fresh account does nothing for a while — that is deliberate. When it settles, the normal flow applies: give it a profile template, a proxy of its own if you are moving it off its birth proxy, and start Active Warmup gently. The Buying guide's two-week testing plan applies to registered accounts the same as bought ones."],
+          ['p', "Registration, export and Account Manager promotion are separate actions. After explicit promotion, run the Account Manager checks before treating the account as usable. Protection, profile edits, Active Warmup and outreach are independent choices, not actions Autoreger starts or certifies for you."],
           ['plink', [
             'More: ',
-            { text: 'warming accounts', href: '/guides/active-warmup' },
+            { text: 'Active Warmup settings and limitations', href: '/guides/active-warmup' },
             '.',
           ]],
         ],
@@ -2003,11 +2111,12 @@ const GUIDES = [
         title: 'Common mistakes',
         blocks: [
           ['bullets', [
-            "Registering through the server's own IP. It never happens here — the module refuses to run without proxies.",
-            "Sharing one proxy across several registrations the same day. The engine refuses that too: one proxy, one registration, then a cooldown.",
-            "Matching a number from one country with a proxy from another. The engine checks and refuses.",
-            "Starting warmup or commenting on the day of registration. Let it rest.",
-            "Raising the daily cap to go faster. Speed is the one thing that cannot be bought back after a ban wave.",
+            "Starting before Parameters contains a saved pool with an API pair.",
+            "Assuming the SMS provider key also pays for separate mail verification, or omitting the AntiSafety AID.",
+            "Using a number and proxy from different countries, or a rotating address that can change during registration.",
+            "Expecting a finished registration to appear in Account Manager without selecting Add to Account Manager in Autoreger Manager.",
+            "Deleting a staged row when you only wanted to remove it from Account Manager, or removing 2FA before export without realising that changes the Telegram account.",
+            "Treating High score, Number Intel or a 300-second wait as a guarantee of registration or account survival.",
           ]],
         ],
       },

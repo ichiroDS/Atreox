@@ -1,0 +1,60 @@
+ATREOX — Autoreger video script: Provider to Account Manager
+
+Record with every secret masked and without starting a paid registration run.
+Show each Visual while reading its Spoken narration.
+
+SCENE 1 — PROVIDER KEYS
+
+Visual: Open Provider with all API fields masked; show the number-source rows and saved settings.
+
+Narration:
+In Provider, add the keys from your own SMS, captcha and AntiSafety dashboards. These keys authorize paid third-party services, so keep them secret. Each provider charges your own balance for the services you use.
+
+SCENE 2 — PARAMETERS POOL
+
+Visual: Open Parameters, show Beginner and Professional, then the generated rows and Saved pool.
+
+Narration:
+In Parameters, generate or import device profiles and inspect the rows. Save as registration pool is required before Provider registration; Build and download Base.db alone does not save the pool. Keep your APP ID and HASH pairs private.
+
+SCENE 3 — SHARED PROXY INVENTORY
+
+Visual: Open Account Manager → Proxies, select eligible rows, press Check proxies and show checked / total progress.
+
+Narration:
+Autoreger uses the shared Account Manager proxy inventory, not a separate registration-only list. Use one stable proxy per account and keep its exit country matched to the number. Proxy service is another provider cost. Checks run as a durable background job with bounded parallel work and progress for each selected row.
+
+SCENE 4 — SETTINGS AND CHARGES
+
+Visual: Show the Provider registration settings and run control without pressing Start.
+
+Narration:
+Review the number source, delivery route, price ceiling and wait settings before starting. SMS, captcha, AntiSafety, optional mail and proxies are billed by their providers. A delivered SMS code can be billable even if Telegram later rejects registration; cancellation and refunds follow the actual provider outcome.
+
+SCENE 5 — MANAGER PROMOTION
+
+Visual: Open Manager → Registered accounts with credentials concealed; select a staged record.
+
+Narration:
+Finished registrations stay in Autoreger Manager and are not added to Account Manager automatically. Review the saved record, then press Add to Account Manager only when you explicitly want to promote it. Exports contain sensitive credentials, so store them securely.
+
+SCENE 6 — VERIFY AFTER PROMOTION
+
+Visual: In Account Manager, select the promoted account and show Checks and the capability summary.
+
+Narration:
+Promotion is not a health or capability verdict. Run Check health, then read both the health and capability results. Proxy, network and unknown outcomes are not proof of a ban; only explicit Telegram verdicts change account status during the check.
+
+SCENE 7 — LIMITATIONS
+
+Visual: Show the recommendation note in the Autoreger guide.
+
+Narration:
+These recommendations are not Telegram rules. No device profile, proxy, provider setting or registration flow guarantees delivery, a refund or any account outcome.
+
+SCENE 8 — BACKUP AND NCOM
+
+Visual: Show the quiet Day 0/1 checkpoint and the Account Manager capability result.
+
+Narration:
+Keep the account quiet on Day 0 and Day 1 with the same proxy and no repeated logins. Fresh tdata is a backup or recovery mechanism, not something you need before every NCOM run. Start NCOM only when the current session is authorized and capability is ok. If you need to check SpamBlock, use Account Manager, or open @SpamBot in that account's Telegram app and press Start.

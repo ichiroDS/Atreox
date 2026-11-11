@@ -765,6 +765,8 @@ function GuideReader({ slug, onOpen, onClose }) {
               <a href={`mailto:${CONTACT}?subject=Guide%3A%20${encodeURIComponent(guide.title)}`} className="quiet-link">
                 Tell us and we'll fix it <ArrowUpRight size={12} />
               </a>
+              <span className="quiet-link">Official support: @atreoxai</span>
+              <span className="quiet-link">Ryan directly: @sv04ch</span>
             </div>
           </article>
 

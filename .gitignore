@@ -14,3 +14,5 @@ CLAUDE.md
 
 # Local scratch (never committed)
 .local/
+.vercel
+.env*

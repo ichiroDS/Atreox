@@ -48,24 +48,24 @@
     "date": "2026-10-25"
   },
   "guide:buying-telegram-accounts": {
-    "hash": "01b118ac2e102853",
-    "date": "2026-09-27"
+    "hash": "42b1a6203f90f3b6",
+    "date": "2026-11-01"
   },
   "guide:proxies-for-telegram-accounts": {
-    "hash": "eea798bd040df887",
-    "date": "2026-09-27"
+    "hash": "813d2d7d200a28f8",
+    "date": "2026-11-01"
   },
   "guide:account-manager": {
-    "hash": "59d7949b8274c51f",
-    "date": "2026-10-10"
+    "hash": "cba12e2c99a1ff35",
+    "date": "2026-11-06"
   },
   "guide:account-protection": {
     "hash": "fad02eb1988736d7",
     "date": "2026-09-27"
   },
   "guide:active-warmup": {
-    "hash": "cf3a34dd27531a5b",
-    "date": "2026-09-27"
+    "hash": "b3989464c6bb1207",
+    "date": "2026-11-01"
   },
   "guide:channel-parser": {
     "hash": "14b768b7946da972",
@@ -76,8 +76,8 @@
     "date": "2026-09-27"
   },
   "guide:neurocommenting": {
-    "hash": "ea3124511d9795ac",
-    "date": "2026-10-08"
+    "hash": "a0662ea1f7a16e55",
+    "date": "2026-11-01"
   },
   "guide:neurodialogs": {
     "hash": "54be2bd54aecefa9",
@@ -88,7 +88,7 @@
     "date": "2026-09-27"
   },
   "guide:autoreger": {
-    "hash": "2b43de4f8850e5e0",
-    "date": "2026-10-14"
+    "hash": "fe71623720b61cc9",
+    "date": "2026-11-06"
   }
 }
