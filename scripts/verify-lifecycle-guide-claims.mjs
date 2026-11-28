@@ -45,7 +45,7 @@ check(
     && !/at most three|three proxy checks|three workers/i.test(text('proxies-for-telegram-accounts', 'checking')),
 );
 
-const provider = text('autoreger', 'survival-first') + '\n' + text('autoreger', 'setup');
+const provider = text('autoreger', 'requirements') + '\n' + text('autoreger', 'device-fingerprint');
 check(
   'provider keys come from provider dashboards, authorize paid services and must stay secret',
   /provider (?:account|dashboard)/i.test(provider)
@@ -54,7 +54,8 @@ check(
     && /api_id\/api_hash|API pairs/i.test(provider),
 );
 
-const costs = text('autoreger', 'costs');
+const manager = text('autoreger', 'manager');
+const costs = manager;
 check(
   'SMS charges and refunds follow delivery and provider outcomes, not registration success',
   /delivered SMS code/i.test(costs)
@@ -64,7 +65,6 @@ check(
     && !/you pay only for successful|refunds are guaranteed/i.test(costs),
 );
 
-const manager = text('autoreger', 'manager');
 check(
   'Autoreger promotion is explicit and followed by real Account Manager checks',
   /does not enter Account Manager automatically|remain staged/i.test(manager)
@@ -74,23 +74,20 @@ check(
     && /not a health or capability verdict|not.*certif/i.test(manager),
 );
 
-const video = table('autoreger', 'video-script');
-const videoText = text('autoreger', 'video-script');
+const visualWorkflow = [
+  'device-fingerprint', 'recommended-settings', 'antisafety', 'sms-and-price',
+  'proxies', 'params-file', 'manager',
+].map(id => text('autoreger', id)).join('\n');
 check(
-  'the in-source video is a recordable scene table covering setup, costs, promotion and checks',
-  Array.isArray(video?.rows)
-    && video.rows.length >= 5
-    && video.rows.every(row => row.length === 3 && row[2].length >= 40)
-    && /Provider/i.test(videoText)
-    && /Parameters/i.test(videoText)
-    && /Manager/i.test(videoText)
-    && /proxy|proxies/i.test(videoText)
-    && /cost|billable/i.test(videoText)
-    && /Add to Account Manager/i.test(videoText)
-    && /Check health/i.test(videoText)
-    && /both the health and capability results/i.test(videoText)
-    && /secret|masked/i.test(videoText),
-  video?.rows ? `${video.rows.length} scenes` : 'missing scene table',
+  'the screenshot-led workflow covers setup, provider pricing, proxies, promotion and checks',
+  /Generate/i.test(visualWorkflow)
+    && /AntiSafety/i.test(visualWorkflow)
+    && /Max price/i.test(visualWorkflow)
+    && /proxy|proxies/i.test(visualWorkflow)
+    && /params file/i.test(visualWorkflow)
+    && /Add to Account Manager/i.test(visualWorkflow)
+    && /Check health/i.test(visualWorkflow)
+    && /secret|masked|Never publish/i.test(visualWorkflow + provider),
 );
 
 const accountChecks = text('account-manager', 'checks');

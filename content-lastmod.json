@@ -1,51 +1,51 @@
 {
   "page:/": {
-    "hash": "f2c4e2f7960609d9",
-    "date": "2026-10-25"
+    "hash": "7013d6b4daefa3d2",
+    "date": "2026-11-28"
   },
   "page:/functions": {
-    "hash": "6cefd273ac15db22",
-    "date": "2026-10-25"
+    "hash": "f20a3c7e7ad164d7",
+    "date": "2026-11-28"
   },
   "page:/pricing": {
-    "hash": "011b7b72256e68f6",
-    "date": "2026-10-25"
+    "hash": "e15b6bedccbe4e33",
+    "date": "2026-11-28"
   },
   "page:/guides": {
-    "hash": "188aaa2b99e297dd",
-    "date": "2026-10-25"
+    "hash": "0cf20463ee1ca082",
+    "date": "2026-11-28"
   },
   "page:/contact": {
-    "hash": "1eb3d3e1dc1e462d",
-    "date": "2026-10-25"
+    "hash": "5184d39b5eb5bdf9",
+    "date": "2026-11-28"
   },
   "page:/tools": {
-    "hash": "a020f3e086fe64c9",
-    "date": "2026-10-25"
+    "hash": "3a1c6e2fd810f3c8",
+    "date": "2026-11-28"
   },
   "page:/tools/proxy-checker": {
-    "hash": "d139c6c40d9caa1a",
-    "date": "2026-10-25"
+    "hash": "58bad34bc69c8a1b",
+    "date": "2026-11-28"
   },
   "page:/tools/account-checker": {
-    "hash": "9eee3d19bc96539c",
-    "date": "2026-10-25"
+    "hash": "9af6f089058e7afc",
+    "date": "2026-11-28"
   },
   "page:/privacy": {
-    "hash": "cdb0bcbde2ab2f64",
-    "date": "2026-10-25"
+    "hash": "63ca8354b3b27665",
+    "date": "2026-11-28"
   },
   "page:/terms": {
-    "hash": "b1cee572caaa0d47",
-    "date": "2026-10-25"
+    "hash": "18c69b70d44fbea6",
+    "date": "2026-11-28"
   },
   "page:/refund": {
-    "hash": "c310f48dbad40122",
-    "date": "2026-10-25"
+    "hash": "da2d01daaa392bda",
+    "date": "2026-11-28"
   },
   "page:/referral-program": {
-    "hash": "6771f1bdadf6c612",
-    "date": "2026-10-25"
+    "hash": "7edeac93d7ed6259",
+    "date": "2026-11-28"
   },
   "guide:buying-telegram-accounts": {
     "hash": "42b1a6203f90f3b6",
@@ -88,7 +88,7 @@
     "date": "2026-09-27"
   },
   "guide:autoreger": {
-    "hash": "fe71623720b61cc9",
-    "date": "2026-11-06"
+    "hash": "f19ff5073f4293b0",
+    "date": "2026-11-28"
   }
 }

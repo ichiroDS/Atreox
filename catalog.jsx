@@ -1931,193 +1931,144 @@ const GUIDES = [
     short: 'Register accounts, not buy them',
     title: 'Autoreger',
     summary:
-      'Register accounts with your provider keys, TE device profiles and shared proxy inventory, then review staged records before adding them to Account Manager.',
-    seoTitle: 'Auto-register Telegram accounts with your own proxies',
+      'Generate the device profile, connect your providers, match the number and proxy country, then register and export accounts from one workflow.',
+    seoTitle: 'Autoreger setup: device profiles, provider keys and proxies',
     seoDescription:
-      'Autoreger setup: SMS and captcha keys, AntiSafety temporary mail, TE profile pools and API pairs, shared proxies, and explicit Account Manager promotion.',
+      'A concise Autoreger guide: AntiSafety and SMS API keys, device fingerprints, recommended settings, country pricing, proxies, params files and clean exports.',
     module: 'autoreger',
     video: null,
     body: [
       {
-        id: 'what-it-does',
-        title: 'What it does',
+        id: 'why-autoreger',
+        title: 'Why register instead of buying?',
         blocks: [
-          ['p', "Autoreger registers new Telegram accounts through your SMS provider, captcha solver and proxies. It has three tabs: Provider for number sources and registration settings, Parameters for device-profile pools, and Manager for manual registration and finished registration records."],
-          ['p', "A successful registration is staged in Manager with its date and saved credentials. It does not enter Account Manager automatically: select the records there and press Add to Account Manager when you are ready to use them."],
+          ['p', "A purchased account has to move from the seller's device and IP to yours. That handoff can trigger a session review or an IP-switch ban. With Autoreger, you can keep the account on the same proxy from registration through later use, removing that seller-to-buyer IP change."],
           ['callout', [
-            "Autoreger is its own subscription — it is not part of the full licence and cannot be bought as part of a module selection. There is a monthly price and a 24-hour day pass.",
+            "Fresh does not mean invulnerable. Unlike a purchased account with genuine aging, a new autoreg has no history and needs more careful aging, lighter initial activity and closer observation. Keep its proxy stable, start slowly and stop on explicit Telegram restrictions.",
           ]],
           ['note', GUIDANCE_LIMIT],
         ],
       },
       {
-        id: 'survival-first',
-        title: 'Provider settings and keys',
+        id: 'requirements',
+        title: 'Before you start: two provider keys',
         blocks: [
-          ['p', "Open Provider and configure the services the registration flow will use. Get each key from the corresponding provider account or dashboard. These keys authorize paid third-party services and you must keep them secret; never expose them in exports, screenshots or recordings. ATREOX does not supply numbers, captcha solving, mail or AntiSafety usage."],
           ['kv', [
-            ['SMS provider key', 'Required for buying numbers and receiving the phone code. Add number-source rows with their provider, country, optional operator, price ceiling and delivery channel; a row can use its own key or the saved settings key.'],
-            ['Captcha key', 'Required when a captcha needs solving. CapSolver, 2Captcha and Anti-Captcha are supported.'],
-            ['AntiSafety key + AID', 'Paste the AntiSafety master API key and the App ID (AID) from its dashboard. AntiSafety supplies temporary mail when Telegram requires email setup and supports push devices for later login codes.'],
-            ['Optional separate mail key', 'If you use a separate mail provider instead of AntiSafety temporary mail, configure that provider’s own mail key. Do not assume your SMS key authorizes mail.'],
+            ['AntiSafety API key + AID', 'Required for the AntiSafety app flow. You will create a Telegram Android app below and copy its credentials into Provider.'],
+            ['SMS provider API key', 'Required to buy numbers and receive codes. Choose one supported provider and keep its balance funded.'],
           ]],
-          ['p', "Use one stable proxy per account, with the exit country matched to the SMS number. A dedicated sticky port is part of that proxy identity; changing it changes the account's route."],
-          ['p', "The first phone code still arrives through the selected SMS, voice or flashcall route. An email code is a separate setup step, not a substitute for that phone code. Downloads use the browser's default destination; there is no folder picker."],
+          ['p', "Open your provider dashboards and copy the keys yourself. They authorize paid third-party services, so keep these keys secret and never publish them in a screenshot or export. Device API pairs (api_id/api_hash) are credentials too. ATREOX does not supply third-party balances."],
+          ['plink', ['AntiSafety: ', { text: 'https://antisafety.net/', href: 'https://antisafety.net/' }]],
+          ['plink', ['SMS providers: ', { text: '5sim', href: 'https://5sim.net/' }, ' · ', { text: 'HeroSMS', href: 'https://hero-sms.com/' }, ' · ', { text: 'GetSMS', href: 'https://getsms.shop/' }]],
         ],
       },
       {
-        id: 'setup',
-        title: 'Parameters: save a device-profile pool',
+        id: 'device-fingerprint',
+        title: '1. Generate the device and country fingerprint',
         blocks: [
-          ['p', "Every registration draws a device profile and its api_id/api_hash from the pool saved in Parameters. Generate or import a pool and save it before starting Provider registration. Professional APP ID and HASH pairs are credentials too; keep them private."],
-          ['options', [
-            { text: 'Beginner: builds a pool from Telegram Expert (TE) presets for the official Telegram Android client, including its preset API pair. Choose manufacturers, app versions, languages and timezone.', badge: 'TE presets' },
-            { text: 'Professional: paste your own device values and APP ID and HASH pairs (api_id:api_hash, one per line), with the device code, class, languages and timezone you choose.' },
-          ]],
-          ['steps', [
-            'Choose Beginner or Professional and set the generation count and profile values.',
-            'Press Generate and inspect the rows. Alternatively, import a TE Base.db params file to preview its device profiles.',
-            'Use Save as registration pool to bind the previewed rows to registrations. Build & download Base.db is a separate export action and does not replace saving the pool.',
-            'Return to Provider, set the account count and press Start. The run control shows the saved pool size.',
-          ]],
-          ['p', "An empty pool, or one without an API pair, cannot start Provider registration. A saved pool controls registration inputs; it is not a promise that Telegram will accept every fingerprint."],
-        ],
-      },
-      {
-        id: 'registration-settings',
-        title: 'AntiSafety and registration settings',
-        blocks: [
-          ['table', {
-            head: ['Setting', 'Current behaviour'],
-            rows: [
-              ['ReCaptcha bypass mode', 'High score (recommended) is the default AntiSafety mode. Low score is also available; the mode is a provider setting, not a delivery guarantee.'],
-              ['Verification code wait time (s)', 'How long a slot waits before cancelling the number. The recommended value is 300 seconds, not a fixed completion time.'],
-              ['Blacklist window (days)', 'Number Intel checks bought numbers against shared reports within this lookback window. The default and maximum are 30 days; Filter statuses chooses which reports reject a number.'],
-              ['Take push from reserve older than (h)', 'Failed-attempt push tokens can be parked and reused after this age. The default is 24 hours; a token attached to a landed account stays with that account.'],
-              ['Strict geo check', 'Refuses a registration when the proxy country cannot be established or does not match the number country.'],
-              ['Set 2-FA', 'Random gives each account its own saved password, One for all accounts uses your fixed password, and Off disables it.'],
-            ],
+          ['p', "Open Autoreger → Parameters. The generator builds the device profile before registration: timezone, manufacturer, Telegram app version and language. Choose values that fit the number and proxy country instead of mixing random regions."],
+          ['figure', {
+            src: '/public/screenshots/autoreger/01-device-parameters.png', w: 789, h: 522,
+            alt: 'Autoreger Parameters tab with Beginner mode, timezone, manufacturers, Telegram app versions and language selected',
+            caption: 'Parameters: generate a coherent device and country profile.',
           }],
-          ['p', "Daily limit and Parallel registrations bound your run. They do not guarantee a registration rate or outcome; provider stock, Telegram responses and proxy availability still apply."],
+          ['steps', [
+            'Choose Beginner for TE presets, set the pool size and select the profile values.',
+            'Press Generate and inspect the result.',
+            'Use Save as registration pool. Downloading a Base.db alone does not make it the active registration pool.',
+          ]],
+        ],
+      },
+      {
+        id: 'recommended-settings',
+        title: '2. Start with conservative registration settings',
+        blocks: [
+          ['p', "Use High score for ReCaptcha bypass and start with no more than 2 parallel registrations. Keep Strict geo check on so a number and proxy from different countries are rejected instead of registered."],
+          ['figure', {
+            src: '/public/screenshots/autoreger/02-recommended-settings.png', w: 758, h: 806,
+            alt: 'Recommended Autoreger registration settings with High score, two parallel registrations and strict geo check',
+            caption: 'A conservative starting point: High score, 2 parallel slots and strict geo checking.',
+          }],
+          ['p', "Leave Repeat SMS and Forced 2-FA reset off unless you deliberately need them. Daily limit 0 means no daily cap, so set a real limit when running unattended. Number filters reduce known bad stock but cannot guarantee acceptance."],
+        ],
+      },
+      {
+        id: 'antisafety',
+        title: '3. Create the Telegram app in AntiSafety',
+        blocks: [
+          ['steps', [
+            'Open AntiSafety → My apps and press Add Android app.',
+            'Choose Telegram, not Telegram X or another application.',
+            'Copy the AntiSafety API key and App ID (AID) into Autoreger → Provider. Save and run a small test before a larger run.',
+          ]],
+          ['figure', {
+            src: '/public/screenshots/autoreger/03-antisafety-my-apps.png', w: 264, h: 122,
+            alt: 'AntiSafety My apps screen with Add Android app highlighted',
+            caption: 'AntiSafety → My apps → Add Android app.',
+          }],
+          ['figure', {
+            src: '/public/screenshots/autoreger/04-antisafety-telegram.png', w: 1400, h: 413,
+            alt: 'AntiSafety Add Android Application screen with Telegram selected among Android apps',
+            caption: 'Select Telegram in the Android application catalogue.',
+          }],
+        ],
+      },
+      {
+        id: 'sms-and-price',
+        title: '4. Check SMS price, then set country and Max price',
+        blocks: [
+          ['p', "On your SMS provider's site, select Telegram and the country you can actually support with proxies. Check the live operator price and stock. The cheapest country is not useful if you have no matching proxy."],
+          ['figure', {
+            src: '/public/screenshots/autoreger/05-sms-country-price.png', w: 420, h: 891,
+            alt: 'SMS provider page with Telegram, Indonesia and current prices for several operators',
+            caption: 'Check Telegram, country, operator stock and current price on the SMS provider.',
+          }],
+          ['p', "Back in Autoreger → Provider, add a number-source row with the same country. Set Max price at or slightly above the offer you intend to buy; a lower ceiling filters that stock out. Operator any is fine when you do not need one specific operator."],
+          ['figure', {
+            src: '/public/screenshots/autoreger/06-provider-country-price.png', w: 807, h: 656,
+            alt: 'Autoreger SMS provider row with HeroSMS, API key field and country dropdown',
+            caption: 'Match the Autoreger number-source country to the SMS offer and available proxy country.',
+          }],
         ],
       },
       {
         id: 'proxies',
-        title: 'Shared proxy inventory',
+        title: '5. Add and check the proxy pool first',
         blocks: [
-          ['p', "Autoreger draws from the same canonical inventory as Account Manager → Proxies. Add free SOCKS5 rows there, or release them from accounts, instead of maintaining a separate registration-only list. A proxy attached to a live account is not a free registration proxy."],
-          ['p', "Use static proxies, or sticky proxies with a suitable hold time, and match the proxy exit country to the SMS number country. Each registration attempt holds its own proxy slot; the inventory’s current eligibility and status determine subsequent use."],
-          ['plink', [
-            'Manage and check the pool: ',
-            { text: 'shared proxy inventory', href: '/guides/proxies-for-telegram-accounts#adding' },
-            '.',
-          ]],
+          ['p', "Before starting, open Account Manager → Proxies → Add proxies. Add one stable SOCKS5 proxy per planned account and check the rows. A proxy already attached to a live account is not free for another registration."],
+          ['figure', {
+            src: '/public/screenshots/autoreger/07-proxy-inventory.png', w: 1400, h: 446,
+            alt: 'Atreox Account Manager Proxies tab with shared proxy inventory, countries, free status and Add proxies button',
+            caption: 'The shared proxy pool: free rows, checked countries and no duplicate assignments.',
+          }],
+          ['p', "Confirm that your chosen country appears in the available country list and that the inventory has free proxies for it. If there is no proxy for that country, choose another SMS country. Keep the exit IP stable during registration and later account use."],
+        ],
+      },
+      {
+        id: 'params-file',
+        title: '6. Optional: reuse a downloaded params file',
+        blocks: [
+          ['p', "If you already generated or downloaded a TE Base.db params file, you do not need to generate the fingerprints again. Import it in Parameters, inspect the profiles and save the registration pool."],
+          ['figure', {
+            src: '/public/screenshots/autoreger/08-params-file.png', w: 792, h: 185,
+            alt: 'Autoreger Params file panel with Choose params file button and active pool count',
+            caption: 'Choose an existing params file. The new pool becomes active only after saving in Parameters.',
+          }],
+          ['p', "A new file replaces the previous pool after saving. Importing parameters alone does not buy numbers or start registration."],
         ],
       },
       {
         id: 'manager',
-        title: 'Manager: review, export and promote',
+        title: '7. Finish in Manager',
         blocks: [
-          ['p', "Manager holds manual SIM registration and the Registered accounts table. Provider and manual registrations remain staged here with their saved credentials until you delete the records or explicitly promote them."],
-          ['steps', [
-            'Select one or more registration rows. The Account Manager column shows Not added or Added.',
-            'Optionally download tdata or session + JSON. Export options affect downloaded copies; Remove 2FA before export is different because it changes the Telegram account after confirmation.',
-            'Press Add to Account Manager to promote the selected records. Registration rows remain in Autoreger Manager for reference and export.',
-            'In Account Manager, run Checks → Check health and read both the health and capability results before treating the account as usable. Promotion is not a health or capability verdict.',
-            'Use Delete from table only for staged records you no longer need. It does not delete the Telegram account or an account already added to Account Manager.',
+          ['p', "Completed registrations remain staged in Autoreger → Manager until you choose what to do with them. Review the records first; registration itself does not prove that Telegram will allow every later action."],
+          ['options', [
+            { text: 'Add to Account Manager: promotes the selected accounts with the same proxy used for registration, preserving the registration route.', badge: 'Use in Atreox' },
+            { text: 'Download: exports tdata or session + JSON without Atreox metadata in the downloaded copy. Use the export options to choose a clean portable format.', badge: 'Export' },
           ]],
-        ],
-      },
-      {
-        id: 'costs',
-        title: 'What it costs you',
-        blocks: [
-          ['table', {
-            head: ['Item', 'Paid to', 'Basis'],
-            rows: [
-              ['The module', 'ATREOX', 'A monthly subscription or a 24-hour day pass.'],
-              ['SMS numbers', 'Your SMS provider', 'Per number, by provider, country and optional price ceiling.'],
-              ['Captcha solving', 'Your solver service', 'Per solved captcha, at its rates.'],
-              ['AntiSafety', 'AntiSafety', 'Temporary mail, push devices and other usage at its rates.'],
-              ['Optional mail verification', 'Your separate mail provider', 'Only when you configure that provider and its own mail key.'],
-              ['Proxies', 'Your proxy provider', 'Your static or sticky SOCKS5 inventory, billed under your proxy provider’s own terms.'],
-            ],
-          }],
-          ['p', "The module fee covers ATREOX. Provider usage is billed by your providers under your own accounts and balances; no provider price, stock level or balance is implied here."],
-          ['p', "A delivered SMS code can be billable even if Telegram later rejects registration. This is not pay-only-for-successful-account billing. Cancellation is a request, and any refund or credit follows the actual provider outcome and that provider’s rules; a failed registration does not guarantee a refund."],
-        ],
-      },
-      {
-        id: 'video-script',
-        title: 'Video script: Provider to Account Manager',
-        blocks: [
-          ['p', "Record with every secret masked and without starting a paid registration run. Show each Visual while reading its Spoken narration."],
-          ['table', {
-            head: ['Scene', 'Visual', 'Spoken narration'],
-            rows: [
-              [
-                '1 · Provider keys',
-                'Open Provider with all API fields masked; show the number-source rows and saved settings.',
-                'In Provider, add the keys from your own SMS, captcha and AntiSafety dashboards. These keys authorize paid third-party services, so keep them secret. Each provider charges your own balance for the services you use.',
-              ],
-              [
-                '2 · Parameters pool',
-                'Open Parameters, show Beginner and Professional, then the generated rows and Saved pool.',
-                'In Parameters, generate or import device profiles and inspect the rows. Save as registration pool is required before Provider registration; Build and download Base.db alone does not save the pool. Keep your APP ID and HASH pairs private.',
-              ],
-              [
-                '3 · Shared proxy inventory',
-                'Open Account Manager → Proxies, select eligible rows, press Check proxies and show checked / total progress.',
-                'Autoreger uses the shared Account Manager proxy inventory, not a separate registration-only list. Proxy service is another provider cost. Checks run as a durable background job with bounded parallel work and progress for each selected row.',
-              ],
-              [
-                '4 · Settings and charges',
-                'Show the Provider registration settings and run control without pressing Start.',
-                'Review the number source, delivery route, price ceiling and wait settings before starting. SMS, captcha, AntiSafety, optional mail and proxies are billed by their providers. A delivered SMS code can be billable even if Telegram later rejects registration; cancellation and refunds follow the actual provider outcome.',
-              ],
-              [
-                '5 · Manager promotion',
-                'Open Manager → Registered accounts with credentials concealed; select a staged record.',
-                'Finished registrations stay in Autoreger Manager and are not added to Account Manager automatically. Review the saved record, then press Add to Account Manager only when you explicitly want to promote it. Exports contain sensitive credentials, so store them securely.',
-              ],
-              [
-                '6 · Verify after promotion',
-                'In Account Manager, select the promoted account and show Checks and the capability summary.',
-                'Promotion is not a health or capability verdict. Run Check health, then read both the health and capability results. Proxy, network and unknown outcomes are not proof of a ban; only explicit Telegram verdicts change account status during the check.',
-              ],
-              [
-                '7 · Limitations',
-                'Show the recommendation note in the Autoreger guide.',
-                'These recommendations are not Telegram rules. No device profile, proxy, provider setting or registration flow guarantees delivery, a refund or any account outcome.',
-              ],
-            ],
-          }],
-        ],
-      },
-      {
-        id: 'after-registration',
-        title: 'After registration',
-        blocks: [
-          ['p', "Registration, export and Account Manager promotion are separate actions. After explicit promotion, run the Account Manager checks before treating the account as usable. Protection, profile edits, Active Warmup and outreach are independent choices, not actions Autoreger starts or certifies for you."],
-          ['plink', [
-            'More: ',
-            { text: 'Active Warmup settings and limitations', href: '/guides/active-warmup' },
-            '.',
-          ]],
-        ],
-      },
-      {
-        id: 'mistakes',
-        title: 'Common mistakes',
-        blocks: [
-          ['bullets', [
-            "Starting before Parameters contains a saved pool with an API pair.",
-            "Assuming the SMS provider key also pays for separate mail verification, or omitting the AntiSafety AID.",
-            "Using a number and proxy from different countries, or a rotating address that can change during registration.",
-            "Expecting a finished registration to appear in Account Manager without selecting Add to Account Manager in Autoreger Manager.",
-            "Deleting a staged row when you only wanted to remove it from Account Manager, or removing 2FA before export without realising that changes the Telegram account.",
-            "Treating High score, Number Intel or a 300-second wait as a guarantee of registration or account survival.",
-          ]],
+          ['p', "Downloads go to the browser's default download folder. Export options change downloaded copies; Remove 2FA before export is different because it changes the live Telegram account and needs separate confirmation."],
+          ['p', "Promotion is explicit, not automatic. In Account Manager, run Check health and read both the health and capability results; promotion is not a health or capability verdict. Let fresh accounts rest, keep the proxy unchanged and introduce activity gradually."],
+          ['note', "SMS, AntiSafety, captcha and proxy usage are billed by your own providers. A delivered SMS code can be billable even if Telegram later rejects registration; cancellation and refunds follow the actual provider outcome. Autoreger is a separate ATREOX subscription or day pass."],
         ],
       },
     ],

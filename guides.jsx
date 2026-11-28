@@ -680,12 +680,7 @@ function GuideReader({ slug, onOpen, onClose }) {
 
   return (
     <div style={{ paddingTop: 128, paddingBottom: 88 }}>
-      {/* One centred group, rail + article, at the same 1280 cap as every
-          other page. There used to be a chapter sidebar on the right as
-          well; with it gone the article sits beside the rail instead of
-          floating in the middle of a 1760px row with empty space on both
-          sides. The article itself keeps the reading measure (COLUMN). */}
-      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 5%' }}>
+      <div style={{ maxWidth: 1440, margin: '0 auto', padding: '0 32px' }}>
 
         <a href="/guides" onClick={e => { if (plainClick(e)) { e.preventDefault(); onClose(); } }}
           className="quiet-link quiet-link-dim" style={{ marginBottom: 26 }}>
@@ -693,21 +688,22 @@ function GuideReader({ slug, onOpen, onClose }) {
           All guides
         </a>
 
-        <div style={{ display: 'flex', gap: compact ? 30 : 48, alignItems: 'flex-start', justifyContent: 'center', flexWrap: compact ? 'wrap' : 'nowrap' }}>
+        {/* Equal side tracks keep the article centered in the viewport. The
+            rail lives in the left track instead of pushing the prose right. */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: compact ? '1fr' : `minmax(0, 1fr) minmax(0, ${READER_MAX}px) minmax(0, 1fr)`,
+          gap: compact ? 30 : 32,
+          alignItems: 'start',
+        }}>
 
-          {/* left rail — no wrapping div around it: sticky's containing
-              block is its own parent, and a wrapper sized to fit only
-              the nav (its one child) gives the nav nowhere to travel
-              before it has to stick. */}
           <ReaderNav slug={guide.slug} onOpen={onOpen} compact={compact} />
 
-          {/* the guide */}
-          {/* the id is what a link from Functions lands on; the margin
-              leaves the way back out of the guide above the fold */}
-          {/* Capped at READER_MAX so a line never runs longer than the
-              eye tracks; on compact widths, where the rail is a picker
-              above it, the auto margins centre it. */}
-          <article id={'guide-' + guide.slug} style={{ flex: '1 1 420px', minWidth: 0, maxWidth: READER_MAX, margin: compact ? '0 auto' : 0, scrollMarginTop: 150 }}>
+          <article id={'guide-' + guide.slug} style={{
+            gridColumn: compact ? 1 : 2,
+            width: '100%', minWidth: 0, maxWidth: READER_MAX,
+            margin: compact ? '0 auto' : 0, scrollMarginTop: 150,
+          }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 18, flexWrap: 'wrap' }}>
               <Pill dot>{mod ? mod.tagline : 'Preparation'}</Pill>
               {guide.video && (
