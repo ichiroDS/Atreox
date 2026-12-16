@@ -38,11 +38,11 @@ function LegalPage({ badge, title, lastUpdated, intro, sections, setPage }) {
     <div>
       <section style={{ paddingTop: 160, paddingBottom: 60, paddingLeft: '5%', paddingRight: '5%', textAlign: 'center', borderBottom: `1px solid rgba(${ACCENT_RGB},0.12)` }}>
         <SectionBadge>{badge}</SectionBadge>
-        <BlurText text={title} style={{
+        <h1 style={{ margin: 0 }}><BlurText text={title} style={{
           fontFamily: "'Playfair Display', Georgia, serif", fontWeight: 500,
           fontSize: 'clamp(2.2rem, 4.2vw, 3.6rem)', color: 'white',
           lineHeight: 1.08, letterSpacing: '-0.01em', marginTop: 22, marginBottom: 16,
-        }} delay={80} />
+        }} delay={80} /></h1>
         <p style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 400, fontSize: '0.66rem', letterSpacing: '0.12em', textTransform: 'uppercase', color: 'rgba(255,255,255,0.32)' }}>
           Last updated: {lastUpdated}
         </p>

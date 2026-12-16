@@ -293,6 +293,19 @@ function Navbar({ currentPage, setPage }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < NAV_COMPACT_BELOW);
   const [scrolled, setScrolled] = useState(window.scrollY > 8);
   const progRef = useRef(null);
+  const menuButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        menuButtonRef.current?.focus();
+      }
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   useEffect(() => {
     const onResize = () => {
@@ -413,7 +426,8 @@ function Navbar({ currentPage, setPage }) {
 
         {/* Mobile hamburger */}
         {isMobile && (
-          <button onClick={() => setMenuOpen(o => !o)} aria-label="Menu"
+          <button ref={menuButtonRef} onClick={() => setMenuOpen(o => !o)} aria-label="Menu"
+            aria-expanded={menuOpen} aria-controls="mobile-navigation"
             style={{ flexShrink: 0, background: `rgba(${ACCENT_RGB},0.07)`, border: `1px solid rgba(${ACCENT_RGB},0.22)`, borderRadius: 4, width: 40, height: 40, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}>
             {menuOpen ? <X size={17} color={ACCENT} /> : <Menu size={17} color={ACCENT} />}
           </button>
@@ -430,7 +444,7 @@ function Navbar({ currentPage, setPage }) {
 
       {/* Mobile full-screen menu — editorial serif links with mono indices */}
       {isMobile && menuOpen && (
-        <div style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(2,4,3,0.97)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', display: 'flex', flexDirection: 'column', padding: '96px 28px 40px', gap: 2 }}>
+        <div id="mobile-navigation" style={{ position: 'fixed', inset: 0, zIndex: 90, background: 'rgba(2,4,3,0.97)', backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)', display: 'flex', flexDirection: 'column', padding: '96px 28px 40px', gap: 2 }}>
           {links.map((link, i) => (
             <button key={link.id} onClick={() => handleNav(link.id)} style={{
               width: '100%', padding: '20px 4px', border: 'none',
@@ -704,12 +718,12 @@ function PageHero({ badge, title, sub }) {
   return (
     <section className="page-hero" style={{ paddingTop: 170, paddingBottom: 84, paddingLeft: '5%', paddingRight: '5%', textAlign: 'center', borderBottom: `1px solid rgba(${ACCENT_RGB},0.12)` }}>
       <SectionBadge>{badge}</SectionBadge>
-      <DecryptText text={title} style={{
+      <h1 style={{ margin: 0 }}><DecryptText text={title} style={{
         display: 'block',
         fontFamily: SERIF, fontWeight: 500,
         fontSize: 'clamp(2.5rem, 4.6vw, 4rem)', color: 'white',
         lineHeight: 1.08, letterSpacing: '-0.015em', marginTop: 22, marginBottom: 20
-      }} />
+      }} /></h1>
       <p style={{ fontFamily: 'Barlow, sans-serif', fontWeight: 300, fontSize: '1.02rem', color: 'rgba(255,255,255,0.66)', maxWidth: 640, margin: '0 auto', lineHeight: 1.7 }}>
         {sub}
       </p>

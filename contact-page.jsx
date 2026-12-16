@@ -111,14 +111,18 @@ function Field({ id, label, error, children }) {
   );
 }
 
-function useTurnstile(containerRef, onToken) {
+function useTurnstile(containerRef, onToken, onState, retryKey) {
   useEffect(() => {
     let widgetId = null;
     let cancelled = false;
+    let script = document.getElementById('cf-turnstile-script');
+    const fail = () => { if (!cancelled) { onToken(''); onState('unavailable'); } };
+    const timeout = window.setTimeout(fail, 12000);
 
     function render() {
       if (cancelled || !containerRef.current || !window.turnstile) return;
-      widgetId = window.turnstile.render(containerRef.current, {
+      try {
+        widgetId = window.turnstile.render(containerRef.current, {
         sitekey: TURNSTILE_SITE_KEY,
         // Already dark, and dark is as far as Turnstile goes - the widget is
         // a cross-origin iframe and Cloudflare exposes no colour beyond the
@@ -143,31 +147,38 @@ function useTurnstile(containerRef, onToken) {
         // to solve it again instead of failing at the server with an
         // error they cannot act on.
         'expired-callback': () => onToken(''),
-        'error-callback': () => onToken(''),
+        'error-callback': fail,
       });
+        window.clearTimeout(timeout);
+        onState('ready');
+      } catch (err) { fail(); }
     }
 
     if (window.turnstile) {
       render();
-    } else if (!document.getElementById('cf-turnstile-script')) {
-      const s = document.createElement('script');
-      s.id = 'cf-turnstile-script';
-      s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-      s.async = true;
-      s.defer = true;
-      s.onload = render;
-      document.head.appendChild(s);
     } else {
-      document.getElementById('cf-turnstile-script').addEventListener('load', render);
+      if (script && retryKey > 0) { script.remove(); script = null; }
+      if (!script) {
+        script = document.createElement('script');
+        script.id = 'cf-turnstile-script';
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      script.addEventListener('load', render);
+      script.addEventListener('error', fail);
     }
 
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
+      if (script) { script.removeEventListener('load', render); script.removeEventListener('error', fail); }
       if (widgetId !== null && window.turnstile) {
         try { window.turnstile.remove(widgetId); } catch (e) { /* already gone */ }
       }
     };
-  }, []);
+  }, [retryKey]);
 }
 
 function ContactForm() {
@@ -176,11 +187,13 @@ function ContactForm() {
   const [status, setStatus] = useState('idle');   // idle | sending | sent | error
   const [serverError, setServerError] = useState('');
   const [token, setToken] = useState('');
+  const [turnstileState, setTurnstileState] = useState('loading');
+  const [turnstileRetry, setTurnstileRetry] = useState(0);
   const mountedAt = useRef(Date.now());
   const turnstileRef = useRef(null);
   const honeypotRef = useRef(null);
 
-  useTurnstile(turnstileRef, setToken);
+  useTurnstile(turnstileRef, setToken, setTurnstileState, turnstileRetry);
 
   function set(field, value) {
     setValues(v => ({ ...v, [field]: value }));
@@ -206,7 +219,9 @@ function ContactForm() {
     setErrors(found);
     if (Object.keys(found).length) return;
     if (!token) {
-      setServerError('Please complete the human check below.');
+      setServerError(turnstileState === 'unavailable'
+        ? 'The human check is unavailable. Your message was not sent.'
+        : 'Please complete the human check below. Your message was not sent.');
       return;
     }
 
@@ -307,7 +322,17 @@ function ContactForm() {
           maxLength={5000} disabled={busy} />
       </Field>
 
-      <div ref={turnstileRef} style={{ marginBottom: 22, minHeight: 65 }} />
+      <div ref={turnstileRef} style={{ marginBottom: 12, minHeight: 65 }} />
+      {turnstileState === 'unavailable' && (
+        <div role="alert" style={{ marginBottom: 18, color: 'rgba(255,255,255,0.78)', lineHeight: 1.6 }}>
+          The human check did not load. This form has not sent your message.{' '}
+          <button type="button" onClick={() => { setToken(''); setTurnstileState('loading'); setTurnstileRetry(n => n + 1); }}
+            style={{ color: ACCENT, textDecoration: 'underline', cursor: 'pointer', background: 'none', border: 0 }}>
+            Try loading it again
+          </button>
+          {' '}or email <a href={`mailto:${EMAIL}`} style={{ color: ACCENT }}>{EMAIL}</a>.
+        </div>
+      )}
 
       {serverError && (
         <p role="alert" style={{

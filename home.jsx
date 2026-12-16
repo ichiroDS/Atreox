@@ -718,11 +718,11 @@ function Hero({ setPage }) {
             className="overline" style={{ display: 'block', marginBottom: 22 }}>
             {'// '}<TypeText text={HERO.overline} startDelay={1200} /><span className="cursor" />
           </motion.p>
-          <DecryptText text={HERO.title}
+          <h1 style={{ margin: 0 }}><DecryptText text={HERO.title}
             style={{ display: 'block', fontFamily: SERIF, fontWeight: 500, fontSize: 'clamp(2.7rem, 5.8vw, 4.4rem)', color: 'white', lineHeight: 1.08, letterSpacing: '-0.015em', maxWidth: 640, marginBottom: 20 }}
             startDelay={250}
             glowWords={['Telegram']}
-          />
+          /></h1>
           {/* positioning line — see POSITIONING at the top of this file */}
           <motion.p initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.66 }}
             style={{ fontFamily: MONO, fontWeight: 500, fontSize: '0.72rem', letterSpacing: '0.12em', color: `rgba(${GREEN_RGB},0.85)`, marginBottom: 24, lineHeight: 1.6 }}>
