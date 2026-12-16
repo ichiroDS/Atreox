@@ -76,16 +76,20 @@ function readRaw(req, maxBytes) {
   return new Promise((resolve, reject) => {
     const chunks = [];
     let total = 0;
+    let tooLarge = false;
     req.on('data', (c) => {
+      if (tooLarge) return;
       total += c.length;
       if (total > maxBytes) {
+        tooLarge = true;
+        chunks.length = 0;
+        req.pause(); // Stop reading a client that may never finish uploading.
         reject(Object.assign(new Error('too large'), { statusCode: 413 }));
-        req.destroy();
         return;
       }
       chunks.push(c);
     });
-    req.on('end', () => resolve(Buffer.concat(chunks)));
+    req.on('end', () => { if (!tooLarge) resolve(Buffer.concat(chunks)); });
     req.on('error', reject);
   });
 }
@@ -121,7 +125,10 @@ module.exports = async (req, res) => {
     fileBuf = Buffer.isBuffer(req.body) ? req.body : await readRaw(req, MAX_BYTES);
   } catch (err) {
     if (err?.statusCode === 413) {
-      return res.status(400).json({ detail: 'That file is too large to be a session.' });
+      // A paused, oversized stream must not hold a keep-alive socket open.
+      // Send the response first; Node closes this connection after flushing it.
+      res.setHeader('Connection', 'close');
+      return res.status(413).json({ detail: 'That file is too large to be a session.' });
     }
     return res.status(400).json({ detail: 'Could not read the uploaded file.' });
   }
@@ -129,7 +136,7 @@ module.exports = async (req, res) => {
     return res.status(400).json({ detail: 'The uploaded session file is empty.' });
   }
   if (fileBuf.length > MAX_BYTES) {
-    return res.status(400).json({ detail: 'That file is too large to be a session.' });
+    return res.status(413).json({ detail: 'That file is too large to be a session.' });
   }
 
   // Build a minimal multipart body with one `file` part - what the engine's
