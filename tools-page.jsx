@@ -81,7 +81,7 @@ const LEDES = {
 
 function CtaButton({ children }) {
   return (
-    <a href={PANEL_URL}
+    <a href={window.withReferral(PANEL_URL)}
       style={{
         display: 'inline-flex', alignItems: 'center', gap: 9,
         border: `1px solid rgba(${ACCENT_RGB},0.45)`,
