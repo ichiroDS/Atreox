@@ -83,15 +83,20 @@ function validate(body) {
 }
 
 async function verifyTurnstile(token, ip, secret) {
-  const body = new URLSearchParams({ secret, response: token });
-  if (ip && ip !== 'unknown') body.set('remoteip', ip);
-  const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body,
-  });
-  const data = await res.json().catch(() => ({}));
-  return data.success === true;
+  try {
+    const body = new URLSearchParams({ secret, response: token });
+    if (ip && ip !== 'unknown') body.set('remoteip', ip);
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body,
+    });
+    const data = await res.json().catch(() => ({}));
+    return data.success === true;
+  } catch (err) {
+    console.error('tools/handoff: siteverify failed', err?.message);
+    return false;
+  }
 }
 
 module.exports = async (req, res) => {
