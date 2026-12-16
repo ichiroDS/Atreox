@@ -88,13 +88,14 @@ async function verifyTurnstile(token, ip, secret) {
     if (ip && ip !== 'unknown') body.set('remoteip', ip);
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
+      signal: AbortSignal.timeout(8_000),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
     const data = await res.json().catch(() => ({}));
     return data.success === true;
   } catch (err) {
-    console.error('tools/handoff: siteverify failed', err?.message);
+    console.error('tools/handoff: siteverify failed');
     return false;
   }
 }
@@ -139,6 +140,7 @@ module.exports = async (req, res) => {
   try {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
+      signal: AbortSignal.timeout(8_000),
       headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM || FROM_DEFAULT,
@@ -147,9 +149,16 @@ module.exports = async (req, res) => {
         text,
       }),
     });
-    if (!r.ok) throw new Error(`Resend ${r.status}`);
+    if (!r.ok) throw Object.assign(new Error('Resend rejected request'), { upstreamStatus: r.status });
   } catch (err) {
-    console.error('tools/handoff: send failed', { tool, verdict, error: err.message });
+    console.error('tools/handoff: send failed', {
+      tool, verdict,
+      upstreamStatus: Number.isInteger(err?.upstreamStatus) ? err.upstreamStatus : null,
+      timeout: err?.name === 'TimeoutError',
+    });
+    if (err?.name === 'TimeoutError') {
+      return res.status(504).json({ detail: 'Sending timed out. Please try again.' });
+    }
     return res.status(502).json({ detail: 'Could not send. Please write to hello@atreox.ai.' });
   }
   return res.status(200).json({ ok: true });

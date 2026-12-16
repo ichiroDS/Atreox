@@ -94,13 +94,14 @@ async function verifyTurnstile(token, ip, secret) {
     if (ip && ip !== 'unknown') body.set('remoteip', ip);
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
+      signal: AbortSignal.timeout(8_000),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
     const data = await res.json().catch(() => ({}));
     return data.success === true;
   } catch (err) {
-    console.error('contact: siteverify failed', err?.message);
+    console.error('contact: siteverify failed');
     return false;
   }
 }
@@ -108,6 +109,7 @@ async function verifyTurnstile(token, ip, secret) {
 async function sendEmail({ apiKey, to, from, replyTo, subject, text }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
+    signal: AbortSignal.timeout(8_000),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
@@ -115,8 +117,7 @@ async function sendEmail({ apiKey, to, from, replyTo, subject, text }) {
     body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text }),
   });
   if (!res.ok) {
-    const detail = await res.text().catch(() => '');
-    throw new Error(`Resend ${res.status}: ${detail.slice(0, 300)}`);
+    throw Object.assign(new Error('Resend rejected request'), { upstreamStatus: res.status });
   }
 }
 
@@ -156,11 +157,11 @@ module.exports = async (req, res) => {
   // that is told it was caught is a bot whose author fixes it; one that
   // believes it succeeded goes away. Nothing is sent either way.
   if (honeypot) {
-    console.warn('contact: honeypot filled, dropped', { ip });
+    console.warn('contact: honeypot filled, dropped');
     return res.status(200).json({ ok: true });
   }
   if (Number.isFinite(elapsed) && elapsed < MIN_FILL_SECONDS) {
-    console.warn('contact: submitted too fast, dropped', { ip, elapsed });
+    console.warn('contact: submitted too fast, dropped');
     return res.status(200).json({ ok: true });
   }
 
@@ -208,11 +209,16 @@ module.exports = async (req, res) => {
       text,
     });
   } catch (err) {
-    // The message is in the request and nowhere else - there is no stored
-    // copy to recover it from, by design. So the log line has to carry
-    // enough to answer the person if the send failed, without becoming a
-    // second store of enquiries: who, and about what, not the body.
-    console.error('contact: send failed', { ip, email, topic, error: err.message });
+    // A failed send may carry customer data in Resend's error body. Keep only
+    // the fixed topic and numeric status; the customer sees a retry path.
+    console.error('contact: send failed', {
+      topic,
+      upstreamStatus: Number.isInteger(err?.upstreamStatus) ? err.upstreamStatus : null,
+      timeout: err?.name === 'TimeoutError',
+    });
+    if (err?.name === 'TimeoutError') {
+      return res.status(504).json({ error: 'Email service timed out. Please try again.' });
+    }
     return res.status(502).json({ error: 'Could not send your message. Please email hello@atreox.ai.' });
   }
 

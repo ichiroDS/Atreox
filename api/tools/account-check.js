@@ -61,13 +61,14 @@ async function verifyTurnstile(token, ip, secret) {
     if (ip && ip !== 'unknown') body.set('remoteip', ip);
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
+      signal: AbortSignal.timeout(8_000),
       headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body,
     });
     const data = await res.json().catch(() => ({}));
     return data.success === true;
   } catch (err) {
-    console.error('tools/account-check: siteverify failed', err?.message);
+    console.error('tools/account-check: siteverify failed');
     return false;
   }
 }
@@ -167,7 +168,7 @@ module.exports = async (req, res) => {
     res.setHeader('Content-Type', upstream.headers.get('content-type') || 'application/json');
     return res.send(text);
   } catch (err) {
-    console.error('tools/account-check: engine unreachable', err?.message);
+    console.error('tools/account-check: engine unreachable');
     return res.status(503).json({ detail: 'Could not reach the checker right now.' });
   }
 };
