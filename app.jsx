@@ -98,6 +98,37 @@ function pathFor(page, anchor) {
    map directly would miss it. */
 Object.assign(window, { pathFor });
 
+/* The prerendered file for each route owns its search metadata. Read that
+   same head after client-side navigation so title and canonical never stay
+   on the previous route. A sequence guard discards slow older responses. */
+let headRequest = 0;
+async function syncRouteHead() {
+  const request = ++headRequest;
+  const path = location.pathname;
+  try {
+    const routeFile = path === '/' ? '/index.html' : `${path.replace(/\/$/, '')}.html`;
+    const response = await fetch(routeFile, { credentials: 'same-origin' });
+    if (!response.ok) return;
+    const next = new DOMParser().parseFromString(await response.text(), 'text/html');
+    if (request !== headRequest || path !== location.pathname) return;
+    document.title = next.title;
+    const selectors = [
+      'link[rel="canonical"]', 'meta[name="description"]',
+      'meta[property="og:title"]', 'meta[property="og:description"]',
+      'meta[property="og:url"]', 'meta[name="twitter:title"]',
+      'meta[name="twitter:description"]',
+    ];
+    for (const selector of selectors) {
+      const incoming = next.head.querySelector(selector);
+      const current = document.head.querySelector(selector);
+      if (incoming && current) {
+        const field = incoming.tagName === 'LINK' ? 'href' : 'content';
+        current.setAttribute(field, incoming.getAttribute(field));
+      }
+    }
+  } catch (_) { /* The current head remains usable during a network outage. */ }
+}
+
 function getInitialPage() {
   /* Redirect legacy ?p= URLs to clean paths */
   const params = new URLSearchParams(location.search);
@@ -129,6 +160,7 @@ function App() {
     const onPop = (e) => {
       const p = e.state?.page || pageFromPath(location.pathname);
       setPage(p);
+      syncRouteHead();
       const anchor = e.state?.anchor || (location.hash.length > 1 ? location.hash.slice(1) : null);
       if (anchor) scrollToAnchor(anchor);
       else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -149,6 +181,7 @@ function App() {
     const path = pathFor(p, anchor);
     setPage(p);
     history.pushState({ page: p, anchor: isGuide ? null : (anchor || null) }, '', path);
+    syncRouteHead();
     /* pushState fires nothing on its own, and a page that reads the URL
        for its own sub-state (Guides does) has no other way to notice a
        navigation that doesn't remount it — nav "Guides" while already
