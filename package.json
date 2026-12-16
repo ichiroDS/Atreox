@@ -5,13 +5,14 @@
     "node": ">=18"
   },
   "scripts": {
-    "build": "node scripts/build-app.mjs && node scripts/prerender.mjs && node scripts/verify-blocks.mjs && node scripts/verify-seo.mjs && node scripts/verify-routes.mjs && node scripts/verify-internal-links.mjs && node scripts/verify-lastmod.mjs && node scripts/verify-proxy-verdict-parity.mjs && node scripts/verify-survival-claims.mjs && node scripts/verify-tool-next-steps.mjs && node scripts/verify-lifecycle-guide-claims.mjs && node scripts/verify-guide-navigation.mjs && node scripts/verify-autoreger-guide.mjs",
+    "build": "node scripts/build-app.mjs && node scripts/prerender.mjs && node scripts/verify-blocks.mjs && node scripts/verify-seo.mjs && node scripts/verify-routes.mjs && node scripts/verify-internal-links.mjs && node scripts/verify-lastmod.mjs && node scripts/verify-proxy-verdict-parity.mjs && node scripts/verify-survival-claims.mjs && node scripts/verify-tool-next-steps.mjs && node scripts/verify-turnstile-outage.mjs && node scripts/verify-lifecycle-guide-claims.mjs && node scripts/verify-guide-navigation.mjs && node scripts/verify-autoreger-guide.mjs",
     "verify:build": "node scripts/verify-build-current.mjs",
     "prepare": "node scripts/install-hooks.mjs",
     "build:app": "node scripts/build-app.mjs",
     "watch": "node scripts/build-app.mjs --watch",
     "verify:blocks": "node scripts/verify-blocks.mjs",
     "verify:seo": "node scripts/verify-seo.mjs",
+    "verify:turnstile-outage": "node scripts/verify-turnstile-outage.mjs",
     "lastmod": "node scripts/prerender.mjs --update-lastmod",
     "verify:lastmod": "node scripts/verify-lastmod.mjs"
   },
