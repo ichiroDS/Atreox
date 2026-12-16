@@ -2,6 +2,10 @@
   "buildCommand": "npm run build",
   "outputDirectory": ".",
   "framework": null,
+  "functions": {
+    "api/tools/proxy-check.js": { "maxDuration": 130 },
+    "api/tools/account-check.js": { "maxDuration": 85 }
+  },
   "trailingSlash": false,
   "redirects": [
     {
