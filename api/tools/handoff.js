@@ -32,6 +32,7 @@ const VERDICTS = {
 };
 const ALLOWED_FIELDS = new Set(['username', 'tool', 'verdict', 'country']);
 const USERNAME_RE = /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/;
+const SUBMISSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 const RATE = { windowMs: 60_000, max: 3 };
 const recentByIp = new Map();
@@ -118,6 +119,10 @@ module.exports = async (req, res) => {
 
   const checked = validate(typeof req.body === 'object' ? req.body : null);
   if (!checked.ok) return res.status(400).json({ detail: checked.error });
+  const submissionId = req.headers['x-submission-id'];
+  if (submissionId != null && (typeof submissionId !== 'string' || !SUBMISSION_ID_RE.test(submissionId))) {
+    return res.status(400).json({ detail: 'Invalid submission ID.' });
+  }
 
   const token = String(req.headers['x-turnstile-token'] || '');
   if (!token || !(await verifyTurnstile(token, ip, turnstileSecret))) {
@@ -141,7 +146,11 @@ module.exports = async (req, res) => {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       signal: AbortSignal.timeout(8_000),
-      headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
+      headers: {
+        Authorization: `Bearer ${resendKey}`,
+        'Content-Type': 'application/json',
+        ...(submissionId ? { 'Idempotency-Key': `handoff-${submissionId}` } : {}),
+      },
       body: JSON.stringify({
         from: process.env.CONTACT_FROM || FROM_DEFAULT,
         to: [process.env.CONTACT_TO || TO_DEFAULT],

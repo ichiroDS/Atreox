@@ -192,10 +192,12 @@ function ContactForm() {
   const mountedAt = useRef(Date.now());
   const turnstileRef = useRef(null);
   const honeypotRef = useRef(null);
+  const submissionRef = useRef(null);
 
   useTurnstile(turnstileRef, setToken, setTurnstileState, turnstileRetry);
 
   function set(field, value) {
+    if (values[field] !== value) submissionRef.current = null;
     setValues(v => ({ ...v, [field]: value }));
     if (errors[field]) setErrors(e => ({ ...e, [field]: null }));
   }
@@ -226,10 +228,11 @@ function ContactForm() {
     }
 
     setStatus('sending');
+    if (!submissionRef.current) submissionRef.current = crypto.randomUUID();
     try {
       const res = await fetch('/api/contact', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Submission-Id': submissionRef.current },
         body: JSON.stringify({
           ...values,
           turnstileToken: token,
@@ -250,6 +253,8 @@ function ContactForm() {
     } catch (err) {
       setStatus('error');
       setServerError('Could not reach the server. Please email hello@atreox.ai.');
+      if (window.turnstile) { try { window.turnstile.reset(); } catch (resetError) { /* noop */ } }
+      setToken('');
     }
   }
 

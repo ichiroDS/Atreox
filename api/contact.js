@@ -51,6 +51,7 @@ const HONEYPOT_FIELD = 'company_website';
 // this. A script posts in milliseconds. Cheap, and it costs a real user
 // nothing because they were never going to be this fast.
 const MIN_FILL_SECONDS = 3;
+const SUBMISSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 // Burst guard, per warm instance. Deliberately modest about what it is:
 // serverless instances are not shared, so this catches a single source
@@ -106,13 +107,14 @@ async function verifyTurnstile(token, ip, secret) {
   }
 }
 
-async function sendEmail({ apiKey, to, from, replyTo, subject, text }) {
+async function sendEmail({ apiKey, to, from, replyTo, subject, text, submissionId }) {
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     signal: AbortSignal.timeout(8_000),
     headers: {
       Authorization: `Bearer ${apiKey}`,
       'Content-Type': 'application/json',
+      ...(submissionId ? { 'Idempotency-Key': `contact-${submissionId}` } : {}),
     },
     body: JSON.stringify({ from, to: [to], reply_to: replyTo, subject, text }),
   });
@@ -145,6 +147,10 @@ module.exports = async (req, res) => {
   }
 
   const body = typeof req.body === 'object' && req.body ? req.body : {};
+  const submissionId = req.headers['x-submission-id'];
+  if (submissionId != null && (typeof submissionId !== 'string' || !SUBMISSION_ID_RE.test(submissionId))) {
+    return res.status(400).json({ error: 'Invalid submission ID.' });
+  }
   const name = String(body.name || '').trim();
   const email = String(body.email || '').trim();
   const topic = String(body.topic || '').trim();
@@ -207,6 +213,7 @@ module.exports = async (req, res) => {
       replyTo: email,
       subject,
       text,
+      submissionId,
     });
   } catch (err) {
     // A failed send may carry customer data in Resend's error body. Keep only
