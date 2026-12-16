@@ -131,6 +131,7 @@ module.exports = async (req, res) => {
   try {
     const upstream = await fetch(`${base.replace(/\/$/, '')}${path}`, {
       method: 'POST',
+      signal: AbortSignal.timeout(isBatch ? 120_000 : 45_000),
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
@@ -145,6 +146,6 @@ module.exports = async (req, res) => {
     return res.send(text);
   } catch (err) {
     console.error('tools/proxy-check: engine unreachable');
-    return res.status(503).json({ detail: 'Could not reach the checker right now.' });
+    return res.status(err?.name === 'TimeoutError' ? 504 : 503).json({ detail: 'Could not reach the checker right now.' });
   }
 };

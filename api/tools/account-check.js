@@ -155,6 +155,7 @@ module.exports = async (req, res) => {
   try {
     const upstream = await fetch(`${base.replace(/\/$/, '')}/v1/tools/account-check`, {
       method: 'POST',
+      signal: AbortSignal.timeout(75_000),
       headers: {
         Authorization: `Bearer ${token}`,
         'Content-Type': `multipart/form-data; boundary=${boundary}`,
@@ -169,7 +170,7 @@ module.exports = async (req, res) => {
     return res.send(text);
   } catch (err) {
     console.error('tools/account-check: engine unreachable');
-    return res.status(503).json({ detail: 'Could not reach the checker right now.' });
+    return res.status(err?.name === 'TimeoutError' ? 504 : 503).json({ detail: 'Could not reach the checker right now.' });
   }
 };
 
