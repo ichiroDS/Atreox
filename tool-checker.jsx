@@ -267,6 +267,7 @@ async function readError(res) {
    costs no third-party request. */
 function useLazyTurnstile(enabled) {
   const ref = useRef(null);
+  const widgetIdRef = useRef(null);
   const [token, setToken] = useState('');
   const siteKey = (typeof window !== 'undefined' && window.TURNSTILE_SITE_KEY) || '';
   const configured = /^[A-Za-z0-9_-]{8,}$/.test(siteKey);
@@ -285,6 +286,7 @@ function useLazyTurnstile(enabled) {
         'expired-callback': () => setToken(''),
         'error-callback': () => setToken(''),
       });
+      widgetIdRef.current = widgetId;
     };
     if (window.turnstile) render();
     else if (!document.getElementById('cf-turnstile-script')) {
@@ -297,9 +299,15 @@ function useLazyTurnstile(enabled) {
       const iv = setInterval(() => { if (window.turnstile) { clearInterval(iv); render(); } }, 100);
       setTimeout(() => clearInterval(iv), 8000);
     }
-    return () => { cancelled = true; try { if (widgetId && window.turnstile) window.turnstile.remove(widgetId); } catch { /* */ } };
+    return () => { cancelled = true; try { if (widgetId && window.turnstile) window.turnstile.remove(widgetId); } catch { /* */ } widgetIdRef.current = null; };
   }, [enabled, configured, siteKey]);
-  return { ref, token, configured };
+  const reset = () => {
+    setToken('');
+    if (widgetIdRef.current != null && window.turnstile) {
+      try { window.turnstile.reset(widgetIdRef.current); } catch { /* widget was removed */ }
+    }
+  };
+  return { ref, token, configured, reset };
 }
 
 const USERNAME_RE = /^@?[A-Za-z][A-Za-z0-9_]{4,31}$/;
@@ -308,7 +316,8 @@ function HandoffForm({ context }) {
   const [open, setOpen] = useState(false);
   const [username, setUsername] = useState('');
   const [state, setState] = useState({ status: 'idle' }); // idle|sending|sent|error
-  const { ref, token, configured } = useLazyTurnstile(open);
+  const submissionRef = useRef(null);
+  const { ref, token, configured, reset } = useLazyTurnstile(open);
   const valid = USERNAME_RE.test(username.trim());
 
   if (!open) {
@@ -333,20 +342,26 @@ function HandoffForm({ context }) {
     if (!valid) return;
     if (configured && !token) { setState({ status: 'error', message: 'Please complete the verification first.' }); return; }
     setState({ status: 'sending' });
+    const payload = JSON.stringify({ username: username.trim(), ...context });
+    if (!submissionRef.current || submissionRef.current.payload !== payload) {
+      submissionRef.current = { payload, id: crypto.randomUUID() };
+    }
     try {
       const res = await fetch('/api/tools/handoff', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Turnstile-Token': token },
-        body: JSON.stringify({ username: username.trim(), ...context }),
+        headers: { 'Content-Type': 'application/json', 'X-Turnstile-Token': token, 'X-Submission-Id': submissionRef.current.id },
+        body: payload,
       });
       if (!res.ok) {
         const e = await readError(res);
         setState({ status: 'error', message: e.message });
+        reset();
         return;
       }
       setState({ status: 'sent' });
     } catch {
       setState({ status: 'error', message: 'Could not send. Try again.' });
+      reset();
     }
   }
 
@@ -360,7 +375,7 @@ function HandoffForm({ context }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
         <div style={{ flex: '1 1 220px', maxWidth: 320, minWidth: 0 }}>
           <TextInput value={username} placeholder="@yourusername" autoComplete="off" aria-label="Telegram username"
-            onChange={(e) => setUsername(e.target.value)} />
+            onChange={(e) => { if (username !== e.target.value) submissionRef.current = null; setUsername(e.target.value); }} />
         </div>
         <PrimaryButton onClick={send} disabled={!valid || state.status === 'sending'}>
           {state.status === 'sending' ? <><Spinner /> Sending…</> : 'Send'}
